@@ -316,10 +316,19 @@
                 </div>
             </div>
 
-            <!-- Site Info Metrics Panel (Desktop) -->
-            <div class="hidden lg:block bg-nxSidebar border border-nxBorder rounded-[4px] p-3 text-xs space-y-2">
-                <div class="pb-1.5 mb-1 border-b border-nxBorder flex items-center justify-between">
+            <!-- Site Info Metrics Panel -->
+            <div class="bg-nxSidebar border border-nxBorder rounded-[4px] p-3 text-xs space-y-2">
+                <div class="pb-1.5 mb-1 border-b border-nxBorder flex items-center justify-between gap-2">
                     <span id="siteInfoHeader" class="text-[10px] font-mono uppercase tracking-wider text-[#8C95A6]">Site Info</span>
+                    <!-- Live Database Sync Status Indicator -->
+                    <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 text-[10px] font-mono text-[#8C95A6]" title="Storage sync status">
+                        <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-[#F5B92D]"></span>
+                        <span id="syncStatusText">Local</span>
+                    </span>
+                </div>
+                <div class="flex items-center justify-between text-[#8C95A6]">
+                    <span id="statLabelVisits">Visits</span>
+                    <span id="statTotalVisits" class="font-mono text-[#E1E6F0]">0</span>
                 </div>
                 <div class="flex items-center justify-between text-[#8C95A6]">
                     <span id="statLabelScripts">Scripts</span>
@@ -544,7 +553,7 @@
 
                     <!-- Comments List -->
                     <div id="commentsList" class="space-y-2">
-                        <!-- Rendered dynamically from Firestore -->
+                        <!-- Rendered dynamically from Firestore or Local Cache -->
                     </div>
                 </div>
             </div>
@@ -589,11 +598,18 @@
                 modesHeader: 'Places',
                 siteInfoHeader: 'Site Info',
                 socialsHeader: 'Socials',
+                visits: 'Visits',
                 scripts: 'Scripts',
                 views: 'Views',
                 copies: 'Copies',
                 likes: 'Likes',
                 comments: 'Comments',
+                syncLive: 'Live',
+                syncLocal: 'Local',
+                syncError: 'DB Error',
+                syncLiveTooltip: 'Connected to cloud database (shared across all users)',
+                syncLocalTooltip: 'Saved in your browser only. Add Firebase config to sync globally across all users.',
+                syncErrorTooltip: 'Database connection error. Check Firestore Rules in Firebase Console.',
                 showing: 'Showing',
                 keyless: 'Keyless',
                 keyRequired: 'Key',
@@ -618,7 +634,8 @@
                 modalProtectedNote: 'Source code is protected on NEXORA.CC servers. Only the protected loader is copied to clipboard.',
                 commentAuthorPh: 'Your nickname (optional)',
                 commentTextPh: 'Write a comment about this script...',
-                commentHint: 'Visible immediately to all users',
+                commentHintLive: 'Visible immediately to all users',
+                commentHintLocal: 'Saved locally (connect Firebase for global comments)',
                 commentSubmit: 'Post',
                 noComments: 'No comments yet. Be the first!',
                 deleteBtn: 'Delete',
@@ -629,7 +646,6 @@
                 toastCopied: 'Loader copied',
                 toastLoaderCopied: (title) => `Loader "${title}" copied`,
                 toastCopyError: 'Failed to copy',
-                toastNoServer: 'No server connection',
                 toastCommentPosted: 'Comment posted',
                 toastCommentErr: 'Failed to post comment',
                 toastCommentDeleted: 'Comment deleted',
@@ -646,11 +662,18 @@
                 modesHeader: 'Плейсы',
                 siteInfoHeader: 'Сайт Инфо',
                 socialsHeader: 'Наши соцсети',
+                visits: 'Визиты',
                 scripts: 'Скриптов',
                 views: 'Просмотры',
                 copies: 'Копирования',
                 likes: 'Лайки',
                 comments: 'Комментарии',
+                syncLive: 'Онлайн',
+                syncLocal: 'Локально',
+                syncError: 'Ошибка БД',
+                syncLiveTooltip: 'Подключено к облачной базе (видно всем пользователям)',
+                syncLocalTooltip: 'Сохраняется только в вашем браузере. Укажите Firebase Config для синхронизации между всеми людьми.',
+                syncErrorTooltip: 'Ошибка записи в базу. Проверьте Firestore Rules в консоли Firebase.',
                 showing: 'Показано',
                 keyless: 'Без ключа',
                 keyRequired: 'Ключ',
@@ -675,7 +698,8 @@
                 modalProtectedNote: 'Исходный код защищён на сервере NEXORA.CC. В буфер копируется только защищённый загрузчик.',
                 commentAuthorPh: 'Ваш ник (необязательно)',
                 commentTextPh: 'Напишите комментарий к скрипту...',
-                commentHint: 'Публикуется мгновенно для всех пользователей',
+                commentHintLive: 'Публикуется мгновенно для всех пользователей',
+                commentHintLocal: 'Сохраняется локально (подключите Firebase для общих комментариев)',
                 commentSubmit: 'Отправить',
                 noComments: 'Пока нет комментариев. Будьте первым!',
                 deleteBtn: 'Удалить',
@@ -686,7 +710,6 @@
                 toastCopied: 'Загрузчик скопирован',
                 toastLoaderCopied: (title) => `Загрузчик «${title}» скопирован`,
                 toastCopyError: 'Не удалось скопировать',
-                toastNoServer: 'Нет подключения к серверу',
                 toastCommentPosted: 'Комментарий опубликован',
                 toastCommentErr: 'Не удалось отправить комментарий',
                 toastCommentDeleted: 'Комментарий удалён',
@@ -716,13 +739,8 @@
         ];
 
         /* ============================================================================
-         * 2. SCRIPTS CATALOG (2 SCRIPTS FOR JUJUTSU SHENANIGANS BY NEXORA.CC)
-         *    Картинки ищутся АВТОМАТИЧЕСКИ в папке ./images/ по полю `title`!
-         *    Например, для первого скрипта положи в папку images/ файл:
-         *    Jujutsu Shenanigans — Auto Farm Doors.png (или .jpg / .webp)
-         *    Поля статуса:
-         *    - working: true (зелёный Working) / false (красный Not Working)
-         *    - banChance: число от 0 до 100 (чем выше, тем краснее цвет)
+         * 2. SCRIPTS CATALOG
+         *    Картинки ищутся автоматически в папке ./images/ по полю `title`
          * ============================================================================ */
         const SCRIPTS_CATALOG = [
             {
@@ -766,7 +784,83 @@
         const DEFAULT_FALLBACK_IMAGE = 'https://placehold.co/640x360/12151C/8C95A6?text=NEXORA.CC';
 
         /* ============================================================================
-         * 3. THEME ENGINE (EXACT COLORS & RAINBOW LOOP FROM NexoraV39Gui)
+         * 3. PERSISTENT LOCAL STORAGE HELPERS (PREFS, CLIENT ID & OFFLINE FALLBACK)
+         * ============================================================================ */
+        const LS_KEYS = {
+            CLIENT_ID: 'nexora_client_id_v1',
+            PREFS: 'nexora_prefs_v1',
+            DATA_CACHE: 'nexora_data_cache_v1',
+            SESSION_VISIT: 'nexora_session_visited_v1'
+        };
+
+        /**
+         * Generates or retrieves a persistent browser client ID so users can keep
+         * ownership of their comments and likes across refreshes.
+         */
+        function getOrCreateClientId() {
+            try {
+                let id = localStorage.getItem(LS_KEYS.CLIENT_ID);
+                if (!id) {
+                    id = 'nx_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+                    localStorage.setItem(LS_KEYS.CLIENT_ID, id);
+                }
+                return id;
+            } catch (err) {
+                return 'nx_mem_' + Math.random().toString(36).slice(2, 10);
+            }
+        }
+
+        const localClientId = getOrCreateClientId();
+
+        function loadPrefs() {
+            try {
+                const raw = localStorage.getItem(LS_KEYS.PREFS);
+                return raw ? JSON.parse(raw) : {};
+            } catch (err) {
+                return {};
+            }
+        }
+
+        function savePrefs() {
+            try {
+                const prefs = {
+                    lang: currentLang,
+                    theme: ThemeConfig.theme,
+                    rainbowSpeed: Math.round(ThemeConfig.rainbowSpeed * 100),
+                    likedScripts: Array.from(sessionLiked),
+                    nickname: document.getElementById('commentAuthorInput')?.value || ''
+                };
+                localStorage.setItem(LS_KEYS.PREFS, JSON.stringify(prefs));
+            } catch (err) {
+                // Ignore storage quota errors in private mode
+            }
+        }
+
+        function loadLocalDataCache() {
+            try {
+                const raw = localStorage.getItem(LS_KEYS.DATA_CACHE);
+                if (!raw) return null;
+                return JSON.parse(raw);
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function saveLocalDataCache() {
+            try {
+                const payload = {
+                    siteVisits,
+                    serverStats,
+                    serverComments
+                };
+                localStorage.setItem(LS_KEYS.DATA_CACHE, JSON.stringify(payload));
+            } catch (err) {
+                // Ignore storage quota errors
+            }
+        }
+
+        /* ============================================================================
+         * 4. THEME ENGINE (EXACT COLORS & RAINBOW LOOP FROM NexoraV39Gui)
          * ============================================================================ */
         const THEMES = {
             Green:   'rgb(45, 215, 110)',
@@ -804,7 +898,7 @@
             document.documentElement.style.setProperty('--nx-accent', colorStr);
         }
 
-        function setTheme(themeName) {
+        function setTheme(themeName, shouldSave = true) {
             ThemeConfig.theme = THEMES[themeName] ? themeName : 'Blue';
             document.getElementById('currentThemeLabel').textContent = ThemeConfig.theme;
 
@@ -819,6 +913,7 @@
             if (ThemeConfig.theme !== 'Rainbow') {
                 applyAccentColor(THEMES[ThemeConfig.theme]);
             }
+            if (shouldSave) savePrefs();
         }
 
         function rainbowLoop(nowMs) {
@@ -831,7 +926,7 @@
         requestAnimationFrame(rainbowLoop);
 
         /* ============================================================================
-         * 3.5 WORKING STATUS & DYNAMIC BAN CHANCE COLOR HELPERS (NEXORA PALETTE)
+         * 4.5 WORKING STATUS & DYNAMIC BAN CHANCE COLOR HELPERS
          * ============================================================================ */
         const COLOR_WORKING = 'rgb(45, 215, 110)';
         const COLOR_NOT_WORKING = 'rgb(235, 55, 70)';
@@ -907,12 +1002,14 @@
         }
 
         /* ============================================================================
-         * 4. REALTIME SERVER STATE (FIRESTORE)
+         * 5. REALTIME CLOUD DATABASE (FIRESTORE) + LOCAL PERSISTENCE FALLBACK
+         * ============================================================================
+         * ВАЖНО ДЛЯ СИНХРОНИЗАЦИИ МЕЖДУ ВСЕМИ ПОЛЬЗОВАТЕЛЯМИ (GitHub Pages / Хостинг):
+         * Вставь сюда ключи из Firebase Console -> Project Settings -> Your apps (Web).
+         * Пока ключи пустые, данные сохраняются в localStorage (не сбрасываются при F5,
+         * но видны только на твоём устройстве). После вставки ключей всё синхронизируется
+         * в реальном времени для ВСЕХ пользователей сайта!
          * ============================================================================ */
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'nexora-cc-prod';
-
-        // ДЛЯ GITHUB PAGES: вставь сюда ключи своего бесплатного проекта Firebase,
-        // чтобы на GitHub работали реальные просмотры, копирования, лайки и комментарии.
         const MANUAL_FIREBASE_CONFIG = {
             apiKey: "",
             authDomain: "",
@@ -922,30 +1019,176 @@
             appId: ""
         };
 
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'nexora-cc-prod';
+
         let db = null;
         let auth = null;
         let currentUser = null;
+        let isCloudConnected = false;
+        let cloudSyncState = 'local'; // 'local' | 'live' | 'error'
+        let useScopedPaths = false;   // true when running inside embedded preview with __firebase_config
 
-        // Server-synced metrics & comments maps
-        const serverStats = {};    // { [scriptId]: { views: number, copies: number, likes: number } }
-        const serverComments = {}; // { [scriptId]: Array<{ id, author, text, userId, createdAt }> }
+        // Synced state (initialized from localStorage cache so page refresh never flashes 0)
+        let siteVisits = 0;
+        const serverStats = {};       // { [scriptId]: { views: number, copies: number, likes: number } }
+        const serverComments = {};    // { [scriptId]: Array<{ id, scriptId, author, text, userId, clientId, createdAt }> }
         const sessionLiked = new Set();
 
+        // Initialize baseline structure & hydrate from localStorage
         SCRIPTS_CATALOG.forEach(s => {
             serverStats[s.id] = { views: 0, copies: 0, likes: 0 };
             serverComments[s.id] = [];
         });
+
+        (function hydrateFromCache() {
+            const cached = loadLocalDataCache();
+            if (!cached) return;
+
+            if (typeof cached.siteVisits === 'number' && Number.isFinite(cached.siteVisits)) {
+                siteVisits = Math.max(0, cached.siteVisits);
+            }
+            if (cached.serverStats && typeof cached.serverStats === 'object') {
+                SCRIPTS_CATALOG.forEach(s => {
+                    const st = cached.serverStats[s.id];
+                    if (st) {
+                        serverStats[s.id] = {
+                            views: Math.max(0, Number(st.views) || 0),
+                            copies: Math.max(0, Number(st.copies) || 0),
+                            likes: Math.max(0, Number(st.likes) || 0),
+                        };
+                    }
+                });
+            }
+            if (cached.serverComments && typeof cached.serverComments === 'object') {
+                SCRIPTS_CATALOG.forEach(s => {
+                    if (Array.isArray(cached.serverComments[s.id])) {
+                        serverComments[s.id] = cached.serverComments[s.id];
+                    }
+                });
+            }
+        })();
+
+        // Helper to resolve Firestore collection/document references cleanly
+        function getSiteStatsDocRef() {
+            if (useScopedPaths) {
+                return doc(db, 'artifacts', appId, 'public', 'data', 'site_stats', 'global');
+            }
+            return doc(db, 'nx_site_stats', 'global');
+        }
+
+        function getMetricsColRef() {
+            if (useScopedPaths) {
+                return collection(db, 'artifacts', appId, 'public', 'data', 'script_metrics');
+            }
+            return collection(db, 'nx_script_metrics');
+        }
+
+        function getMetricDocRef(scriptId) {
+            if (useScopedPaths) {
+                return doc(db, 'artifacts', appId, 'public', 'data', 'script_metrics', scriptId);
+            }
+            return doc(db, 'nx_script_metrics', scriptId);
+        }
+
+        function getCommentsColRef() {
+            if (useScopedPaths) {
+                return collection(db, 'artifacts', appId, 'public', 'data', 'script_comments');
+            }
+            return collection(db, 'nx_script_comments');
+        }
+
+        function getCommentDocRef(commentId) {
+            if (useScopedPaths) {
+                return doc(db, 'artifacts', appId, 'public', 'data', 'script_comments', commentId);
+            }
+            return doc(db, 'nx_script_comments', commentId);
+        }
+
+        function updateSyncStatusUI() {
+            const badge = document.getElementById('syncStatusBadge');
+            const dot = document.getElementById('syncStatusDot');
+            const text = document.getElementById('syncStatusText');
+            const hint = document.getElementById('commentPublishHint');
+
+            if (cloudSyncState === 'live') {
+                dot.style.backgroundColor = 'rgb(45, 215, 110)';
+                text.textContent = t('syncLive');
+                text.style.color = 'rgb(45, 215, 110)';
+                badge.title = t('syncLiveTooltip');
+                if (hint) hint.textContent = t('commentHintLive');
+            } else if (cloudSyncState === 'error') {
+                dot.style.backgroundColor = 'rgb(235, 55, 70)';
+                text.textContent = t('syncError');
+                text.style.color = 'rgb(235, 55, 70)';
+                badge.title = t('syncErrorTooltip');
+                if (hint) hint.textContent = t('commentHintLocal');
+            } else {
+                dot.style.backgroundColor = 'rgb(245, 185, 45)';
+                text.textContent = t('syncLocal');
+                text.style.color = 'rgb(245, 185, 45)';
+                badge.title = t('syncLocalTooltip');
+                if (hint) hint.textContent = t('commentHintLocal');
+            }
+        }
+
+        /**
+         * Tracks a site visit once per browser tab session so refreshing the page
+         * doesn't artificially spam visits, while real new visits are counted globally.
+         */
+        async function registerSiteVisit() {
+            let alreadyCounted = false;
+            try {
+                alreadyCounted = sessionStorage.getItem(LS_KEYS.SESSION_VISIT) === '1';
+                if (!alreadyCounted) {
+                    sessionStorage.setItem(LS_KEYS.SESSION_VISIT, '1');
+                }
+            } catch (err) {
+                // sessionStorage unavailable
+            }
+
+            if (alreadyCounted) return;
+
+            siteVisits += 1;
+            saveLocalDataCache();
+            updateGlobalStatsUI();
+
+            if (isCloudConnected && db) {
+                try {
+                    await setDoc(getSiteStatsDocRef(), {
+                        visits: increment(1),
+                        updatedAt: Date.now()
+                    }, { merge: true });
+                } catch (err) {
+                    console.error('[NEXORA] Failed to sync site visit to Firestore:', err);
+                }
+            }
+        }
 
         async function initRealtimeServer() {
             try {
                 let firebaseConfig = null;
                 if (typeof __firebase_config !== 'undefined' && __firebase_config) {
                     firebaseConfig = JSON.parse(__firebase_config);
-                } else if (MANUAL_FIREBASE_CONFIG && MANUAL_FIREBASE_CONFIG.apiKey && MANUAL_FIREBASE_CONFIG.projectId) {
+                    useScopedPaths = true;
+                } else if (
+                    MANUAL_FIREBASE_CONFIG &&
+                    MANUAL_FIREBASE_CONFIG.apiKey &&
+                    MANUAL_FIREBASE_CONFIG.projectId
+                ) {
                     firebaseConfig = MANUAL_FIREBASE_CONFIG;
+                    useScopedPaths = false;
                 }
 
+                // If Firebase config is not filled yet, run in Local Persistence Mode
                 if (!firebaseConfig) {
+                    cloudSyncState = 'local';
+                    updateSyncStatusUI();
+                    console.info(
+                        '[NEXORA] Работа в локальном режиме (localStorage). ' +
+                        'Чтобы визиты, копирования и комментарии видели ВСЕ пользователи, ' +
+                        'заполните MANUAL_FIREBASE_CONFIG ключами вашего проекта Firebase.'
+                    );
+                    await registerSiteVisit();
                     return;
                 }
 
@@ -953,39 +1196,65 @@
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                // Authenticate BEFORE any Firestore listener or write
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
+                // Attempt authentication gracefully:
+                // Even if Anonymous Auth is disabled in a user's fresh Firebase project,
+                // Firestore will still work with public rules instead of crashing!
+                try {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    currentUser = auth.currentUser;
+                } catch (authErr) {
+                    console.warn(
+                        '[NEXORA] Anonymous Auth is disabled or unavailable; continuing with direct Firestore access.',
+                        authErr?.code || authErr
+                    );
                 }
 
-                currentUser = auth.currentUser;
-                if (!currentUser) return;
+                isCloudConnected = true;
+                cloudSyncState = 'live';
+                updateSyncStatusUI();
 
-                // Subscribe to real-time script metrics
-                const metricsCol = collection(db, 'artifacts', appId, 'public', 'data', 'script_metrics');
-                onSnapshot(metricsCol, (snapshot) => {
+                // 1. Subscribe to global site visits
+                onSnapshot(getSiteStatsDocRef(), (docSnap) => {
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        siteVisits = Math.max(0, Number(data.visits) || 0);
+                        saveLocalDataCache();
+                        updateGlobalStatsUI();
+                    }
+                }, (err) => {
+                    console.error('[NEXORA] Site stats snapshot error:', err);
+                    cloudSyncState = 'error';
+                    updateSyncStatusUI();
+                });
+
+                // 2. Subscribe to real-time script metrics (views, copies, likes)
+                onSnapshot(getMetricsColRef(), (snapshot) => {
                     snapshot.forEach(docSnap => {
                         const data = docSnap.data();
                         serverStats[docSnap.id] = {
-                            views: Number(data.views) || 0,
-                            copies: Number(data.copies) || 0,
-                            likes: Number(data.likes) || 0,
+                            views: Math.max(0, Number(data.views) || 0),
+                            copies: Math.max(0, Number(data.copies) || 0),
+                            likes: Math.max(0, Number(data.likes) || 0),
                         };
                     });
+                    saveLocalDataCache();
                     updateGlobalStatsUI();
                     renderScripts();
                     if (activeModalScriptId) {
                         updateModalMetricsUI(activeModalScriptId);
                     }
                 }, (err) => {
-                    console.error('Metrics snapshot error:', err);
+                    console.error('[NEXORA] Metrics snapshot error:', err);
+                    cloudSyncState = 'error';
+                    updateSyncStatusUI();
                 });
 
-                // Subscribe to real-time comments
-                const commentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'script_comments');
-                onSnapshot(commentsCol, (snapshot) => {
+                // 3. Subscribe to real-time comments
+                onSnapshot(getCommentsColRef(), (snapshot) => {
                     SCRIPTS_CATALOG.forEach(s => {
                         serverComments[s.id] = [];
                     });
@@ -1002,6 +1271,7 @@
                             author: data.author || 'Anonymous',
                             text: data.text || '',
                             userId: data.userId || '',
+                            clientId: data.clientId || '',
                             createdAt: Number(data.createdAt) || 0,
                         });
                     });
@@ -1010,17 +1280,27 @@
                         serverComments[sid].sort((a, b) => b.createdAt - a.createdAt);
                     });
 
+                    saveLocalDataCache();
                     updateGlobalStatsUI();
                     renderScripts();
                     if (activeModalScriptId) {
                         renderModalComments(activeModalScriptId);
                     }
                 }, (err) => {
-                    console.error('Comments snapshot error:', err);
+                    console.error('[NEXORA] Comments snapshot error:', err);
+                    cloudSyncState = 'error';
+                    updateSyncStatusUI();
                 });
 
+                // Register this session's visit in Firestore
+                await registerSiteVisit();
+
             } catch (err) {
-                console.error('Server init error:', err);
+                console.error('[NEXORA] Server init error:', err);
+                isCloudConnected = false;
+                cloudSyncState = 'error';
+                updateSyncStatusUI();
+                await registerSiteVisit();
             }
         }
 
@@ -1029,25 +1309,25 @@
                 serverStats[scriptId] = { views: 0, copies: 0, likes: 0 };
             }
             serverStats[scriptId][fieldName] = Math.max(0, (serverStats[scriptId][fieldName] || 0) + delta);
+            saveLocalDataCache();
             updateGlobalStatsUI();
             renderScripts();
             if (activeModalScriptId === scriptId) {
                 updateModalMetricsUI(scriptId);
             }
 
-            if (!currentUser || !db) return;
+            if (!isCloudConnected || !db) return;
             try {
-                const metricRef = doc(db, 'artifacts', appId, 'public', 'data', 'script_metrics', scriptId);
-                await setDoc(metricRef, {
+                await setDoc(getMetricDocRef(scriptId), {
                     [fieldName]: increment(delta)
                 }, { merge: true });
             } catch (err) {
-                console.error(`Failed to update ${fieldName}:`, err);
+                console.error(`[NEXORA] Failed to sync ${fieldName}:`, err);
             }
         }
 
         /* ============================================================================
-         * 5. AUTO IMAGE RESOLVER BY SCRIPT TITLE (./images/<Script Title>.png/.jpg/.webp)
+         * 6. AUTO IMAGE RESOLVER BY SCRIPT TITLE (./images/<Script Title>.png/.jpg/.webp)
          * ============================================================================ */
         const resolvedImageCache = new Map();
 
@@ -1060,7 +1340,6 @@
             if (rawTitle) {
                 const extensions = ['png', 'jpg', 'jpeg', 'webp'];
                 const variants = [rawTitle];
-                // Also support regular ASCII hyphen '-' if user replaced em-dash '—' in filename
                 const asciiDashTitle = rawTitle.replace(/[—–]/g, '-');
                 if (asciiDashTitle !== rawTitle) {
                     variants.push(asciiDashTitle);
@@ -1083,7 +1362,6 @@
                 return;
             }
 
-            // Show fallback immediately so there is never a broken-image icon or flicker
             imgEl.src = fallbackUrl;
 
             const candidates = getCandidateImageUrls(script);
@@ -1110,7 +1388,7 @@
         }
 
         /* ============================================================================
-         * 6. FILTER STATE & UI RENDERING
+         * 7. FILTER STATE & UI RENDERING
          * ============================================================================ */
         const state = {
             category: 'all',
@@ -1159,7 +1437,15 @@
             }, 2400);
         }
 
-        function copyTextSafe(text) {
+        async function copyTextSafe(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                } catch (e) {
+                    // Fall through to execCommand fallback
+                }
+            }
             const textarea = document.createElement('textarea');
             textarea.value = text;
             textarea.style.position = 'fixed';
@@ -1167,8 +1453,7 @@
             document.body.appendChild(textarea);
             textarea.select();
             try {
-                document.execCommand('copy');
-                return true;
+                return document.execCommand('copy');
             } catch (e) {
                 return false;
             } finally {
@@ -1195,6 +1480,7 @@
             document.getElementById('sidebarModesLabel').textContent = t('modesHeader');
             document.getElementById('siteInfoHeader').textContent = t('siteInfoHeader');
             document.getElementById('socialsHeader').textContent = t('socialsHeader');
+            document.getElementById('statLabelVisits').textContent = t('visits');
             document.getElementById('statLabelScripts').textContent = t('scripts');
             document.getElementById('statLabelViews').textContent = t('views');
             document.getElementById('statLabelCopies').textContent = t('copies');
@@ -1224,9 +1510,10 @@
             document.getElementById('modalCommentsTitle').textContent = t('comments');
             document.getElementById('commentAuthorInput').placeholder = t('commentAuthorPh');
             document.getElementById('commentTextInput').placeholder = t('commentTextPh');
-            document.getElementById('commentPublishHint').textContent = t('commentHint');
             document.getElementById('commentSubmitBtn').textContent = t('commentSubmit');
 
+            updateSyncStatusUI();
+            updateGlobalStatsUI();
             renderModeButtons();
             renderScripts();
             if (activeModalScriptId) {
@@ -1252,6 +1539,7 @@
             });
 
             document.getElementById('sidebarTotalCount').textContent = SCRIPTS_CATALOG.length;
+            document.getElementById('statTotalVisits').textContent = formatNumber(siteVisits);
             document.getElementById('statTotalScripts').textContent = SCRIPTS_CATALOG.length;
             document.getElementById('statTotalViews').textContent = formatNumber(totalViews);
             document.getElementById('statTotalCopies').textContent = formatNumber(totalCopies);
@@ -1451,7 +1739,7 @@
         }
 
         /* ============================================================================
-         * 7. MODAL DETAILS, SERVER VIEWS/LIKES & REALTIME COMMENTS
+         * 8. MODAL DETAILS, SERVER VIEWS/LIKES & REALTIME COMMENTS
          * ============================================================================ */
         function updateModalMetricsUI(scriptId) {
             const st = serverStats[scriptId] || { views: 0, copies: 0, likes: 0 };
@@ -1485,7 +1773,8 @@
             }
 
             listEl.innerHTML = comments.map(c => {
-                const isMine = currentUser && c.userId === currentUser.uid;
+                const isMine = (c.clientId && c.clientId === localClientId) ||
+                               (currentUser && c.userId === currentUser.uid);
                 return `
                     <div class="bg-nxSidebar border border-nxBorder rounded-[3px] px-3 py-2.5 space-y-1">
                         <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
@@ -1503,13 +1792,24 @@
             listEl.querySelectorAll('[data-delete-comment]').forEach(btn => {
                 btn.addEventListener('click', async () => {
                     const commentId = btn.dataset.deleteComment;
-                    if (!currentUser || !db || !commentId) return;
-                    try {
-                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'script_comments', commentId));
+                    if (!commentId) return;
+
+                    if (isCloudConnected && db) {
+                        try {
+                            await deleteDoc(getCommentDocRef(commentId));
+                            showToast(t('toastCommentDeleted'));
+                        } catch (err) {
+                            console.error('[NEXORA] Delete comment error:', err);
+                            showToast(t('toastDeleteErr'));
+                        }
+                    } else {
+                        // Local fallback mode delete
+                        serverComments[scriptId] = (serverComments[scriptId] || []).filter(c => c.id !== commentId);
+                        saveLocalDataCache();
+                        updateGlobalStatsUI();
+                        renderScripts();
+                        renderModalComments(scriptId);
                         showToast(t('toastCommentDeleted'));
-                    } catch (err) {
-                        console.error('Delete comment error:', err);
-                        showToast(t('toastDeleteErr'));
                     }
                 });
             });
@@ -1537,7 +1837,7 @@
             modal.classList.remove('hidden');
             modal.classList.add('flex');
 
-            // Increment real-time server views
+            // Increment real-time views
             incrementServerMetric(script.id, 'views', 1);
         }
 
@@ -1549,13 +1849,14 @@
         }
 
         /* ============================================================================
-         * 8. EVENT LISTENERS
+         * 9. EVENT LISTENERS
          * ============================================================================ */
         document.querySelectorAll('.lang-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const chosen = btn.dataset.lang;
                 if (chosen && chosen !== currentLang) {
                     currentLang = chosen;
+                    savePrefs();
                     applyLanguageUI();
                 }
             });
@@ -1577,7 +1878,7 @@
 
         document.querySelectorAll('.theme-opt-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                setTheme(btn.dataset.theme);
+                setTheme(btn.dataset.theme, true);
                 showToast(`${t('toastTheme')}: ${btn.dataset.theme}`);
             });
         });
@@ -1588,6 +1889,7 @@
             const val = parseInt(e.target.value, 10);
             ThemeConfig.rainbowSpeed = val * 0.01;
             rainbowSpeedValue.textContent = String(val);
+            savePrefs();
         });
 
         const searchInput = document.getElementById('searchInput');
@@ -1636,14 +1938,19 @@
             renderScripts();
         });
 
-        document.getElementById('scriptsGrid').addEventListener('click', (e) => {
+        document.getElementById('scriptsGrid').addEventListener('click', async (e) => {
             const copyBtn = e.target.closest('[data-copy-id]');
             if (copyBtn) {
                 const id = copyBtn.dataset.copyId;
                 const script = SCRIPTS_CATALOG.find(s => s.id === id);
-                if (script && copyTextSafe(script.loader)) {
-                    incrementServerMetric(script.id, 'copies', 1);
-                    showToast(t('toastLoaderCopied')(script.title));
+                if (script) {
+                    const ok = await copyTextSafe(script.loader);
+                    if (ok) {
+                        incrementServerMetric(script.id, 'copies', 1);
+                        showToast(t('toastLoaderCopied')(script.title));
+                    } else {
+                        showToast(t('toastCopyError'));
+                    }
                 }
                 return;
             }
@@ -1659,12 +1966,13 @@
             if (e.target.id === 'scriptModal') closeScriptModal();
         });
 
-        document.getElementById('modalPrimaryCopyBtn').addEventListener('click', () => {
+        document.getElementById('modalPrimaryCopyBtn').addEventListener('click', async () => {
             if (!activeModalScriptId) return;
             const script = SCRIPTS_CATALOG.find(s => s.id === activeModalScriptId);
             if (!script) return;
 
-            if (copyTextSafe(script.loader)) {
+            const ok = await copyTextSafe(script.loader);
+            if (ok) {
                 incrementServerMetric(script.id, 'copies', 1);
                 showToast(t('toastCopied'));
             } else {
@@ -1681,6 +1989,11 @@
                 sessionLiked.add(activeModalScriptId);
                 incrementServerMetric(activeModalScriptId, 'likes', 1);
             }
+            savePrefs();
+        });
+
+        document.getElementById('commentAuthorInput').addEventListener('change', () => {
+            savePrefs();
         });
 
         document.getElementById('commentForm').addEventListener('submit', async (e) => {
@@ -1692,27 +2005,42 @@
             const textVal = textInput.value.trim();
             if (!textVal) return;
 
-            if (!currentUser || !db) {
-                showToast(t('toastNoServer'));
-                return;
-            }
-
             const submitBtn = document.getElementById('commentSubmitBtn');
             submitBtn.disabled = true;
 
+            const uid = currentUser ? currentUser.uid : localClientId;
+            const authorName = authorInput.value.trim() || `User_${uid.slice(-5)}`;
+            savePrefs();
+
+            const newComment = {
+                scriptId: activeModalScriptId,
+                author: authorName,
+                text: textVal,
+                userId: uid,
+                clientId: localClientId,
+                createdAt: Date.now(),
+            };
+
             try {
-                const authorName = authorInput.value.trim() || `User_${currentUser.uid.slice(0, 5)}`;
-                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'script_comments'), {
-                    scriptId: activeModalScriptId,
-                    author: authorName,
-                    text: textVal,
-                    userId: currentUser.uid,
-                    createdAt: Date.now(),
-                });
+                if (isCloudConnected && db) {
+                    await addDoc(getCommentsColRef(), newComment);
+                } else {
+                    // Local persistence fallback so comments work and survive refresh even offline
+                    const localId = 'loc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                    if (!serverComments[activeModalScriptId]) {
+                        serverComments[activeModalScriptId] = [];
+                    }
+                    serverComments[activeModalScriptId].unshift({ id: localId, ...newComment });
+                    saveLocalDataCache();
+                    updateGlobalStatsUI();
+                    renderScripts();
+                    renderModalComments(activeModalScriptId);
+                }
+
                 textInput.value = '';
                 showToast(t('toastCommentPosted'));
             } catch (err) {
-                console.error('Post comment error:', err);
+                console.error('[NEXORA] Post comment error:', err);
                 showToast(t('toastCommentErr'));
             } finally {
                 submitBtn.disabled = false;
@@ -1726,12 +2054,29 @@
         });
 
         /* ============================================================================
-         * 9. BOOTSTRAP
+         * 10. BOOTSTRAP (RESTORE SAVED PREFS + START REALTIME ENGINE)
          * ============================================================================ */
-        setTheme('Blue');
-        updateGlobalStatsUI();
-        applyLanguageUI();
-        initRealtimeServer();
+        (function bootstrap() {
+            const prefs = loadPrefs();
+            if (prefs.lang === 'ru' || prefs.lang === 'en') {
+                currentLang = prefs.lang;
+            }
+            if (prefs.rainbowSpeed >= 2 && prefs.rainbowSpeed <= 25) {
+                ThemeConfig.rainbowSpeed = prefs.rainbowSpeed * 0.01;
+                rainbowSpeedSlider.value = String(prefs.rainbowSpeed);
+                rainbowSpeedValue.textContent = String(prefs.rainbowSpeed);
+            }
+            if (Array.isArray(prefs.likedScripts)) {
+                prefs.likedScripts.forEach(id => sessionLiked.add(id));
+            }
+            if (typeof prefs.nickname === 'string' && prefs.nickname) {
+                document.getElementById('commentAuthorInput').value = prefs.nickname;
+            }
+
+            setTheme(prefs.theme || 'Blue', false);
+            applyLanguageUI();
+            initRealtimeServer();
+        })();
     </script>
 </body>
 </html>
