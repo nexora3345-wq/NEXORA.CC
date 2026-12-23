@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXORA.CC — Roblox Script Hub</title>
+
+    <!-- Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        nxWindow:  '#0B0D11',
+                        nxSidebar: '#0E1116',
+                        nxGroup:   '#12151C',
+                        nxElement: '#181C25',
+                        nxBorder:  '#242A38',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* ============================================================================
+         * NEXORA.CC FIXED BASE PALETTE & DYNAMIC ACCENT VARIABLES
+         * Mirrors BaseColors & Themes from NexoraV39Gui
+         * ============================================================================ */
+        :root {
+            --nx-window:  #0B0D11;
+            --nx-sidebar: #0E1116;
+            --nx-group:   #12151C;
+            --nx-element: #181C25;
+            --nx-border:  #242A38;
+            --nx-accent:  rgb(55, 120, 255);
+        }
+
+        html, body {
+            background-color: var(--nx-window);
+            color: #DCE2EE;
+            font-family: 'Inter', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Custom subtle scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--nx-window);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--nx-border);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #364056;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Accent helpers */
+        .nx-accent-bg {
+            background-color: var(--nx-accent);
+        }
+        .nx-accent-text {
+            color: var(--nx-accent);
+        }
+        .nx-accent-border {
+            border-color: var(--nx-accent);
+        }
+
+        /* Buttons matching Nexora UI */
+        .nx-btn {
+            background-color: var(--nx-element);
+            border: 1px solid var(--nx-border);
+            color: #E1E6F0;
+            border-radius: 3px;
+            transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+            cursor: pointer;
+        }
+        .nx-btn:hover {
+            border-color: #3A445A;
+            background-color: #1F2430;
+        }
+
+        .nx-btn-accent {
+            background-color: var(--nx-accent);
+            border: 1px solid var(--nx-accent);
+            color: #0B0D11;
+            font-weight: 600;
+            border-radius: 3px;
+            transition: filter 0.15s ease, transform 0.1s ease;
+            cursor: pointer;
+        }
+        .nx-btn-accent:hover {
+            filter: brightness(1.1);
+        }
+        .nx-btn-accent:active {
+            transform: translateY(1px);
+        }
+
+        /* Sidebar place button with 3px left accent indicator */
+        .nx-mode-btn {
+            position: relative;
+            background-color: var(--nx-group);
+            border: 1px solid var(--nx-border);
+            color: #A8B0C0;
+            border-radius: 3px;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            cursor: pointer;
+        }
+        .nx-mode-btn:hover {
+            background-color: var(--nx-element);
+            color: #E6EAF2;
+        }
+        .nx-mode-btn.active {
+            background-color: var(--nx-element);
+            color: var(--nx-accent);
+            border-color: #323B4E;
+        }
+        .nx-mode-btn.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background-color: var(--nx-accent);
+        }
+
+        /* Script card */
+        .nx-card {
+            background-color: var(--nx-group);
+            border: 1px solid var(--nx-border);
+            border-radius: 4px;
+            overflow: hidden;
+            transition: border-color 0.15s ease;
+        }
+        .nx-card:hover {
+            border-color: #374156;
+        }
+
+        /* 14x14 square checkbox like NexoraV39Gui */
+        .nx-checkbox-box {
+            width: 14px;
+            height: 14px;
+            display: inline-block;
+            background-color: var(--nx-window);
+            border: 1px solid var(--nx-border);
+            border-radius: 2px;
+            transition: background-color 0.12s ease, border-color 0.12s ease;
+        }
+        input:checked + .nx-checkbox-box {
+            background-color: var(--nx-accent);
+            border-color: var(--nx-accent);
+        }
+
+        /* Custom range slider for Rainbow Speed */
+        input[type="range"].nx-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            background: var(--nx-window);
+            border: 1px solid var(--nx-border);
+            border-radius: 2px;
+            outline: none;
+        }
+        input[type="range"].nx-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 14px;
+            background: var(--nx-accent);
+            border-radius: 2px;
+            cursor: pointer;
+        }
+        input[type="range"].nx-slider::-moz-range-thumb {
+            width: 12px;
+            height: 14px;
+            background: var(--nx-accent);
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-nxWindow text-[#DCE2EE] antialiased">
+
+    <!-- ========================================== -->
+    <!-- TOP HEADER BAR (WITH 2PX ACCENT LINE)      -->
+    <!-- ========================================== -->
+    <header class="sticky top-0 z-40 bg-nxSidebar border-b-2 nx-accent-border">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+
+            <!-- Brand Logo -->
+            <a href="#" id="brandLogo" class="flex items-center gap-0.5 shrink-0 select-none">
+                <span class="text-base sm:text-lg font-bold tracking-tight text-[#F5F5FA]">NEXORA</span>
+                <span class="text-base sm:text-lg font-bold tracking-tight nx-accent-text">.CC</span>
+            </a>
+
+            <!-- Inline Global Search -->
+            <div class="flex-1 max-w-md relative">
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search scripts or places..."
+                    class="w-full bg-nxWindow border border-nxBorder focus:border-[var(--nx-accent)] rounded-[3px] pl-3.5 pr-9 py-1.5 text-xs sm:text-sm text-[#F0F4FA] placeholder-[#6B7485] focus:outline-none transition-colors"
+                >
+                <button id="clearSearchBtn" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-mono text-[#8C95A6] hover:text-white px-1.5 py-0.5 bg-nxElement rounded-[2px]">
+                    ×
+                </button>
+            </div>
+
+            <!-- Right Controls: Language Switcher + Theme Switcher -->
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Language Switcher (EN default / RU) -->
+                <div class="flex items-center bg-nxWindow border border-nxBorder rounded-[3px] p-0.5" id="langSwitcher">
+                    <button type="button" data-lang="en" class="lang-btn px-2 py-1 text-[11px] font-mono rounded-[2px] transition-colors">EN</button>
+                    <button type="button" data-lang="ru" class="lang-btn px-2 py-1 text-[11px] font-mono rounded-[2px] transition-colors">RU</button>
+                </div>
+
+                <!-- Theme Popover Trigger -->
+                <div class="relative">
+                    <button type="button" id="themeMenuBtn" class="nx-btn px-2.5 py-1.5 text-xs font-mono flex items-center gap-2" title="Change accent theme">
+                        <span class="w-2.5 h-2.5 rounded-[2px] nx-accent-bg inline-block"></span>
+                        <span id="currentThemeLabel" class="hidden md:inline">Blue</span>
+                    </button>
+
+                    <!-- Theme Popover (All 6 Themes from NexoraV39Gui) -->
+                    <div id="themePopover" class="hidden absolute right-0 mt-2 w-56 bg-nxGroup border border-nxBorder rounded-[4px] shadow-2xl z-50 overflow-hidden">
+                        <div class="px-3 py-2 bg-nxElement border-b border-nxBorder flex items-center justify-between">
+                            <span id="themePopoverTitle" class="text-[11px] font-semibold text-[#E1E6F0]">Interface Theme</span>
+                            <span class="text-[10px] font-mono text-[#7C8596]">ACCENT</span>
+                        </div>
+                        <div class="p-2.5 space-y-2.5">
+                            <div id="themeButtonsGrid" class="grid grid-cols-2 gap-1.5">
+                                <button type="button" data-theme="Green" class="theme-opt-btn nx-btn px-2 py-1.5 text-[11px] font-mono flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-[2px] shrink-0" style="background:rgb(45,215,110)"></span>
+                                    <span>Green</span>
+                                </button>
+                                <button type="button" data-theme="Blue" class="theme-opt-btn nx-btn px-2 py-1.5 text-[11px] font-mono flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-[2px] shrink-0" style="background:rgb(55,120,255)"></span>
+                                    <span>Blue</span>
+                                </button>
+                                <button type="button" data-theme="Gold" class="theme-opt-btn nx-btn px-2 py-1.5 text-[11px] font-mono flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-[2px] shrink-0" style="background:rgb(245,185,45)"></span>
+                                    <span>Gold</span>
+                                </button>
+                                <button type="button" data-theme="Red" class="theme-opt-btn nx-btn px-2 py-1.5 text-[11px] font-mono flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-[2px] shrink-0" style="background:rgb(235,55,70)"></span>
+                                    <span>Red</span>
+                                </button>
+                                <button type="button" data-theme="Rainbow" class="theme-opt-btn nx-btn px-2 py-1.5 text-[11px] font-mono flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-[2px] shrink-0" style="background:linear-gradient(135deg,#ff3b3b,#ffd93b,#2dd76e,#3778ff,#b84dff)"></span>
+                                    <span>Rainbow</span>
+                                </button>
+                                <button type="button" data-theme="Grey" class="theme-opt-btn nx-btn px-2 py-1.5 text-[11px] font-mono flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-[2px] shrink-0" style="background:rgb(165,170,180)"></span>
+                                    <span>Grey</span>
+                                </button>
+                            </div>
+
+                            <!-- Rainbow Speed Slider -->
+                            <div id="rainbowSpeedWrap" class="pt-2 border-t border-nxBorder space-y-1.5">
+                                <div class="flex items-center justify-between text-[11px] font-mono">
+                                    <span class="text-[#8C95A6]">Rainbow Speed</span>
+                                    <span id="rainbowSpeedValue" class="text-[#E1E6F0]">8</span>
+                                </div>
+                                <input type="range" id="rainbowSpeedSlider" min="2" max="25" value="8" class="nx-slider">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- MAIN HUB LAYOUT (SIDEBAR + SCRIPTS GRID)   -->
+    <!-- ========================================== -->
+    <div class="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 py-5 flex flex-col lg:flex-row gap-5">
+
+        <!-- LEFT SIDEBAR: PLACES (TEXT ONLY, NO ICONS) -->
+        <aside class="w-full lg:w-56 shrink-0 space-y-4">
+            <div class="bg-nxSidebar border border-nxBorder rounded-[4px] p-2.5">
+                <div class="px-2 pb-2 mb-1.5 border-b border-nxBorder flex items-center justify-between">
+                    <span id="sidebarModesLabel" class="text-[11px] font-semibold uppercase tracking-wider text-[#8C95A6]">Places</span>
+                    <span id="sidebarTotalCount" class="text-[11px] font-mono text-[#6B7485]">0</span>
+                </div>
+
+                <!-- Place Buttons Container (No Icons) -->
+                <div id="categoryFilters" class="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible no-scrollbar pb-1 lg:pb-0">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- Site Info Metrics Panel (Desktop) -->
+            <div class="hidden lg:block bg-nxSidebar border border-nxBorder rounded-[4px] p-3 text-xs space-y-2">
+                <div class="pb-1.5 mb-1 border-b border-nxBorder flex items-center justify-between">
+                    <span id="siteInfoHeader" class="text-[10px] font-mono uppercase tracking-wider text-[#8C95A6]">Site Info</span>
+                </div>
+                <div class="flex items-center justify-between text-[#8C95A6]">
+                    <span id="statLabelScripts">Scripts</span>
+                    <span id="statTotalScripts" class="font-mono text-[#E1E6F0]">0</span>
+                </div>
+                <div class="flex items-center justify-between text-[#8C95A6]">
+                    <span id="statLabelViews">Views</span>
+                    <span id="statTotalViews" class="font-mono text-[#E1E6F0]">0</span>
+                </div>
+                <div class="flex items-center justify-between text-[#8C95A6]">
+                    <span id="statLabelCopies">Copies</span>
+                    <span id="statTotalCopies" class="font-mono nx-accent-text">0</span>
+                </div>
+                <div class="flex items-center justify-between text-[#8C95A6]">
+                    <span id="statLabelComments">Comments</span>
+                    <span id="statTotalComments" class="font-mono text-[#E1E6F0]">0</span>
+                </div>
+            </div>
+
+            <!-- Socials Panel -->
+            <div class="bg-nxSidebar border border-nxBorder rounded-[4px] p-3 text-xs space-y-2">
+                <div class="pb-1.5 mb-1 border-b border-nxBorder flex items-center justify-between">
+                    <span id="socialsHeader" class="text-[10px] font-mono uppercase tracking-wider text-[#8C95A6]">Socials</span>
+                </div>
+                <a
+                    href="https://t.me/+wQ47Umz_AugyMTcy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="nx-btn w-full px-3 py-2 flex items-center justify-between gap-2 text-xs font-medium hover:border-[var(--nx-accent)]"
+                >
+                    <span class="flex items-center gap-2 text-[#E6EAF2]">
+                        <svg class="w-4 h-4 nx-accent-text shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                        </svg>
+                        <span>Telegram</span>
+                    </span>
+                    <span class="text-[10px] font-mono text-[#6B7485]">↗</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- RIGHT CONTENT: TOOLBAR & SCRIPTS GRID -->
+        <main class="flex-1 min-w-0 space-y-4">
+
+            <!-- Compact Filter Toolbar -->
+            <div class="bg-nxSidebar border border-nxBorder rounded-[4px] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 id="activeModeTitle" class="text-sm font-bold text-[#F5F5FA] leading-tight">All Places</h1>
+                    <p id="resultsCounter" class="text-[11px] font-mono text-[#7C8596]">Showing: 0</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Keyless Toggle -->
+                    <label class="relative inline-flex items-center gap-2 cursor-pointer select-none px-2.5 py-1.5 bg-nxElement border border-nxBorder hover:border-[#353E52] rounded-[3px] transition-colors">
+                        <input type="checkbox" id="keylessOnlyCheckbox" class="sr-only">
+                        <span class="nx-checkbox-box"></span>
+                        <span id="keylessLabel" class="text-xs text-[#DCE2EE]">Keyless</span>
+                    </label>
+
+                    <!-- Working Only Toggle -->
+                    <label class="relative inline-flex items-center gap-2 cursor-pointer select-none px-2.5 py-1.5 bg-nxElement border border-nxBorder hover:border-[#353E52] rounded-[3px] transition-colors">
+                        <input type="checkbox" id="workingOnlyCheckbox" class="sr-only">
+                        <span class="nx-checkbox-box"></span>
+                        <span id="workingOnlyLabel" class="text-xs text-[#DCE2EE]">Working</span>
+                    </label>
+
+                    <!-- Sort Select -->
+                    <select id="sortSelect" class="bg-nxElement border border-nxBorder text-[#DCE2EE] text-xs rounded-[3px] px-2.5 py-1.5 focus:outline-none focus:border-[var(--nx-accent)] cursor-pointer">
+                        <option value="popular">By copies</option>
+                        <option value="views">By views</option>
+                        <option value="likes">By likes</option>
+                        <option value="newest">Newest first</option>
+                        <option value="safest">Lowest ban %</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Scripts Grid -->
+            <div id="scriptsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <!-- Cards injected via JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden bg-nxSidebar border border-nxBorder rounded-[4px] p-10 text-center">
+                <p id="emptyTitle" class="text-sm font-semibold text-[#F0F4FA]">Nothing found</p>
+                <p id="emptySubtitle" class="text-xs text-[#7C8596] mt-1">Try changing your search query or selecting another place.</p>
+                <button type="button" id="resetFiltersBtn" class="mt-4 nx-btn px-4 py-1.5 text-xs">
+                    Reset filters
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MINIMAL FOOTER                             -->
+    <!-- ========================================== -->
+    <footer class="border-t border-nxBorder bg-nxSidebar mt-auto">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between text-[11px] text-[#6B7485]">
+            <div class="font-mono">
+                <span class="text-[#DCE2EE] font-semibold">NEXORA</span><span class="nx-accent-text font-semibold">.CC</span> — <span id="footerTagline">a site where you can get Roblox scripts</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- MODAL: SCRIPT DETAILS & REALTIME COMMENTS  -->
+    <!-- (NO OPEN SOURCE CODE EXPOSURE)             -->
+    <!-- ========================================== -->
+    <div id="scriptModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80">
+        <div class="bg-nxGroup border border-nxBorder rounded-[4px] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+            <!-- Modal Header -->
+            <div class="px-4 py-3 bg-nxElement border-b nx-accent-border flex items-center justify-between gap-3 shrink-0">
+                <div class="min-w-0">
+                    <h3 id="modalTitle" class="text-sm sm:text-base font-bold text-[#F5F5FA] truncate">Script Title</h3>
+                    <p id="modalMeta" class="text-[11px] font-mono text-[#8C95A6] truncate mt-0.5">Game • NEXORA.CC</p>
+                </div>
+                <button type="button" id="closeModalBtn" class="nx-btn w-7 h-7 flex items-center justify-center text-sm font-mono shrink-0" aria-label="Close">
+                    ×
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-5">
+                <!-- Cover Image with [Ban %] [Working] [Keyless] on Top Right -->
+                <div class="w-full aspect-[16/9] bg-nxWindow border border-nxBorder rounded-[3px] overflow-hidden relative">
+                    <img id="modalCoverImg" src="" alt="Script Cover" class="w-full h-full object-cover">
+                    <div class="absolute top-2.5 right-2.5 flex flex-wrap items-center justify-end gap-1.5 max-w-[90%]">
+                        <span id="modalBanBadge" class="px-2 py-0.5 text-[10px] font-mono bg-black/80 border border-nxBorder rounded-[2px]">Ban: 0%</span>
+                        <span id="modalWorkingBadge" class="px-2 py-0.5 text-[10px] font-mono bg-black/80 border border-nxBorder rounded-[2px]">Working</span>
+                        <span id="modalKeyBadge" class="px-2 py-0.5 text-[10px] font-mono bg-black/80 border border-nxBorder rounded-[2px]">Keyless</span>
+                    </div>
+                </div>
+
+                <!-- Description, Status/Ban Strip & Server Metrics -->
+                <div class="space-y-3">
+                    <p id="modalDescription" class="text-xs sm:text-sm text-[#B8C0D0] leading-relaxed"></p>
+
+                    <!-- Status & Ban Chance Bar -->
+                    <div class="bg-nxSidebar border border-nxBorder rounded-[3px] p-3 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                            <div class="flex items-center gap-1.5">
+                                <span id="modalStatusLabel" class="text-[#7C8596] uppercase">Status:</span>
+                                <span id="modalStatusValue" class="font-semibold">Working</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span id="modalBanRiskLabel" class="text-[#7C8596] uppercase">Ban Chance:</span>
+                                <span id="modalBanRiskPercent" class="font-bold">0%</span>
+                            </div>
+                        </div>
+                        <div class="w-full h-1.5 bg-nxWindow border border-nxBorder rounded-[2px] overflow-hidden">
+                            <div id="modalBanRiskBar" class="h-full transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Server Stats Bar -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="bg-nxSidebar border border-nxBorder rounded-[3px] px-3 py-2 text-center">
+                            <div id="modalStatViewsLabel" class="text-[10px] font-mono text-[#7C8596] uppercase">Views</div>
+                            <div id="modalStatViews" class="text-sm font-mono font-semibold text-[#F0F4FA] mt-0.5">0</div>
+                        </div>
+                        <div class="bg-nxSidebar border border-nxBorder rounded-[3px] px-3 py-2 text-center">
+                            <div id="modalStatCopiesLabel" class="text-[10px] font-mono text-[#7C8596] uppercase">Copies</div>
+                            <div id="modalStatCopies" class="text-sm font-mono font-semibold nx-accent-text mt-0.5">0</div>
+                        </div>
+                        <div class="bg-nxSidebar border border-nxBorder rounded-[3px] px-3 py-2 text-center">
+                            <div id="modalStatLikesLabel" class="text-[10px] font-mono text-[#7C8596] uppercase">Likes</div>
+                            <div id="modalStatLikes" class="text-sm font-mono font-semibold text-[#F0F4FA] mt-0.5">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Action Bar (Copy Protected Loader + Like) -->
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <button type="button" id="modalPrimaryCopyBtn" class="flex-1 nx-btn-accent py-2 px-4 text-xs sm:text-sm">
+                            Copy Script (Loader)
+                        </button>
+                        <button type="button" id="modalLikeBtn" class="nx-btn px-4 py-2 text-xs sm:text-sm font-mono flex items-center gap-2">
+                            <span id="modalLikeHeart" class="nx-accent-text">♥</span>
+                            <span id="modalLikeCount">0</span>
+                        </button>
+                    </div>
+                    <p id="modalProtectedNote" class="text-[11px] font-mono text-[#6B7485]">
+                        Source code is protected on NEXORA.CC servers. Only the protected loader is copied to clipboard.
+                    </p>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- COMMENTS SECTION (REALTIME FIRESTORE)      -->
+                <!-- ========================================== -->
+                <div class="pt-4 border-t border-nxBorder space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-[#DCE2EE]">
+                            <span id="modalCommentsTitle">Comments</span> (<span id="modalCommentsCount">0</span>)
+                        </h4>
+                    </div>
+
+                    <!-- Add Comment Form -->
+                    <form id="commentForm" class="space-y-2.5 bg-nxSidebar border border-nxBorder rounded-[3px] p-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <input
+                                type="text"
+                                id="commentAuthorInput"
+                                maxlength="24"
+                                placeholder="Your nickname (optional)"
+                                class="sm:col-span-1 bg-nxWindow border border-nxBorder focus:border-[var(--nx-accent)] rounded-[3px] px-2.5 py-1.5 text-xs text-[#F0F4FA] placeholder-[#6B7485] focus:outline-none"
+                            >
+                            <input
+                                type="text"
+                                id="commentTextInput"
+                                required
+                                maxlength="400"
+                                placeholder="Write a comment about this script..."
+                                class="sm:col-span-2 bg-nxWindow border border-nxBorder focus:border-[var(--nx-accent)] rounded-[3px] px-2.5 py-1.5 text-xs text-[#F0F4FA] placeholder-[#6B7485] focus:outline-none"
+                            >
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="commentPublishHint" class="text-[10px] font-mono text-[#6B7485]">Visible immediately to all users</span>
+                            <button type="submit" id="commentSubmitBtn" class="nx-btn-accent px-3.5 py-1.5 text-xs">
+                                Post
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Comments List -->
+                    <div id="commentsList" class="space-y-2">
+                        <!-- Rendered dynamically from Firestore -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TOAST NOTIFICATION                         -->
+    <!-- ========================================== -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden items-center gap-2 px-3.5 py-2 bg-nxElement border border-nxBorder rounded-[3px] shadow-2xl text-xs font-mono text-[#F0F4FA]">
+        <span id="toastDot" class="w-2 h-2 rounded-[1px] nx-accent-bg shrink-0"></span>
+        <span id="toastText">Notification</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- APPLICATION LOGIC & FIREBASE REALTIME SYNC -->
+    <!-- ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            addDoc,
+            deleteDoc,
+            collection,
+            onSnapshot,
+            increment
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /* ============================================================================
+         * 0. INTERNATIONALIZATION (DEFAULT: ENGLISH, OPTIONAL: RUSSIAN)
+         * ============================================================================ */
+        let currentLang = 'en';
+
+        const I18N = {
+            en: {
+                searchPlaceholder: 'Search scripts or places...',
+                themeTitle: 'Interface Theme',
+                themeBtnTooltip: 'Change accent theme',
+                modesHeader: 'Places',
+                siteInfoHeader: 'Site Info',
+                socialsHeader: 'Socials',
+                scripts: 'Scripts',
+                views: 'Views',
+                copies: 'Copies',
+                likes: 'Likes',
+                comments: 'Comments',
+                showing: 'Showing',
+                keyless: 'Keyless',
+                keyRequired: 'Key',
+                working: 'Working',
+                notWorking: 'Not Working',
+                workingOnly: 'Working',
+                banShort: 'Ban',
+                statusLabel: 'Status:',
+                banRiskLabel: 'Ban Chance:',
+                sortPopular: 'By copies',
+                sortViews: 'By views',
+                sortLikes: 'By likes',
+                sortNewest: 'Newest first',
+                sortSafest: 'Lowest ban %',
+                emptyTitle: 'Nothing found',
+                emptySubtitle: 'Try changing your search query or resetting filters.',
+                resetFilters: 'Reset filters',
+                footerTagline: 'a site where you can get Roblox scripts',
+                copyBtn: 'Copy',
+                detailsBtn: 'Details',
+                modalCopyBtn: 'Copy Script (Loader)',
+                modalProtectedNote: 'Source code is protected on NEXORA.CC servers. Only the protected loader is copied to clipboard.',
+                commentAuthorPh: 'Your nickname (optional)',
+                commentTextPh: 'Write a comment about this script...',
+                commentHint: 'Visible immediately to all users',
+                commentSubmit: 'Post',
+                noComments: 'No comments yet. Be the first!',
+                deleteBtn: 'Delete',
+                justNow: 'just now',
+                minAgo: 'm ago',
+                hrAgo: 'h ago',
+                toastTheme: 'Theme',
+                toastCopied: 'Loader copied',
+                toastLoaderCopied: (title) => `Loader "${title}" copied`,
+                toastCopyError: 'Failed to copy',
+                toastNoServer: 'No server connection',
+                toastCommentPosted: 'Comment posted',
+                toastCommentErr: 'Failed to post comment',
+                toastCommentDeleted: 'Comment deleted',
+                toastDeleteErr: 'Failed to delete comment',
+                viewsTitle: 'Views',
+                commentsTitle: 'Comments',
+                likesTitle: 'Likes',
+                locale: 'en-US',
+            },
+            ru: {
+                searchPlaceholder: 'Поиск скриптов или плейсов...',
+                themeTitle: 'Тема интерфейса',
+                themeBtnTooltip: 'Сменить акцентную тему',
+                modesHeader: 'Плейсы',
+                siteInfoHeader: 'Сайт Инфо',
+                socialsHeader: 'Наши соцсети',
+                scripts: 'Скриптов',
+                views: 'Просмотры',
+                copies: 'Копирования',
+                likes: 'Лайки',
+                comments: 'Комментарии',
+                showing: 'Показано',
+                keyless: 'Без ключа',
+                keyRequired: 'Ключ',
+                working: 'Работает',
+                notWorking: 'Не работает',
+                workingOnly: 'Рабочие',
+                banShort: 'Бан',
+                statusLabel: 'Статус:',
+                banRiskLabel: 'Шанс бана:',
+                sortPopular: 'По копированиям',
+                sortViews: 'По просмотрам',
+                sortLikes: 'По лайкам',
+                sortNewest: 'Сначала новые',
+                sortSafest: 'Меньше шанс бана',
+                emptyTitle: 'Ничего не найдено',
+                emptySubtitle: 'Попробуйте изменить запрос или сбросить фильтры.',
+                resetFilters: 'Сбросить фильтры',
+                footerTagline: 'сайт, где можно получить скрипты на роблокс',
+                copyBtn: 'Копировать',
+                detailsBtn: 'Подробнее',
+                modalCopyBtn: 'Копировать скрипт (Loader)',
+                modalProtectedNote: 'Исходный код защищён на сервере NEXORA.CC. В буфер копируется только защищённый загрузчик.',
+                commentAuthorPh: 'Ваш ник (необязательно)',
+                commentTextPh: 'Напишите комментарий к скрипту...',
+                commentHint: 'Публикуется мгновенно для всех пользователей',
+                commentSubmit: 'Отправить',
+                noComments: 'Пока нет комментариев. Будьте первым!',
+                deleteBtn: 'Удалить',
+                justNow: 'только что',
+                minAgo: 'мин. назад',
+                hrAgo: 'ч. назад',
+                toastTheme: 'Тема',
+                toastCopied: 'Загрузчик скопирован',
+                toastLoaderCopied: (title) => `Загрузчик «${title}» скопирован`,
+                toastCopyError: 'Не удалось скопировать',
+                toastNoServer: 'Нет подключения к серверу',
+                toastCommentPosted: 'Комментарий опубликован',
+                toastCommentErr: 'Не удалось отправить комментарий',
+                toastCommentDeleted: 'Комментарий удалён',
+                toastDeleteErr: 'Не удалось удалить комментарий',
+                viewsTitle: 'Просмотры',
+                commentsTitle: 'Комментарии',
+                likesTitle: 'Лайки',
+                locale: 'ru-RU',
+            }
+        };
+
+        function t(key) {
+            return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+        }
+
+        function getLocalizedText(field) {
+            if (typeof field === 'string') return field;
+            return field[currentLang] || field.en || '';
+        }
+
+        /* ============================================================================
+         * 1. GAME PLACES (ALL PLACES + JUJUTSU SHENANIGANS, TEXT ONLY IN SIDEBAR)
+         * ============================================================================ */
+        const GAME_MODES = [
+            { id: 'all', label: { en: 'All Places', ru: 'Все плейсы' } },
+            { id: 'Jujutsu Shenanigans', label: { en: 'Jujutsu Shenanigans', ru: 'Jujutsu Shenanigans' } },
+        ];
+
+        /* ============================================================================
+         * 2. SCRIPTS CATALOG (2 SCRIPTS FOR JUJUTSU SHENANIGANS BY NEXORA.CC)
+         *    Картинки ищутся АВТОМАТИЧЕСКИ в папке ./images/ по полю `title`!
+         *    Например, для первого скрипта положи в папку images/ файл:
+         *    Jujutsu Shenanigans — Auto Farm Doors.png (или .jpg / .webp)
+         *    Поля статуса:
+         *    - working: true (зелёный Working) / false (красный Not Working)
+         *    - banChance: число от 0 до 100 (чем выше, тем краснее цвет)
+         * ============================================================================ */
+        const SCRIPTS_CATALOG = [
+            {
+                id: 'jjs-001',
+                title: 'Jujutsu Shenanigans — Auto Farm Doors',
+                game: 'Jujutsu Shenanigans',
+                category: 'Jujutsu Shenanigans',
+                author: 'NEXORA.CC',
+                updatedAt: { en: 'November 11th', ru: '11 ноября' },
+                timestamp: 1734200000000,
+                keyless: true,
+                working: false,
+                banChance: 0,
+                fallbackImage: 'https://placehold.co/640x360/12151C/3778FF?text=Jujutsu+Shenanigans+%7C+Combat+Hub',
+                description: {
+                    en: 'Auto Farm Doors and more.',
+                    ru: 'Авто фарм дверей и многое другое.'
+                },
+                loader: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/nexora3345-wq/jjs/refs/heads/main/jjs.lua"))()'
+            },
+            {
+                id: 'jjs-002',
+                title: 'Jujutsu Shenanigans',
+                game: 'Jujutsu Shenanigans',
+                category: 'Jujutsu Shenanigans',
+                author: 'NEXORA.CC',
+                updatedAt: { en: '22.12.2026', ru: '22.12.2026' },
+                timestamp: 1734190000000,
+                keyless: true,
+                working: true,
+                banChance: 0,
+                fallbackImage: 'https://placehold.co/640x360/12151C/DCE2EE?text=Jujutsu+Shenanigans+%7C+ESP+%26+Notifier',
+                description: {
+                    en: 'Clean player HP and ultimate bar ESP, and lock-on, speedhack, fly, auto-black flash and more.',
+                    ru: 'Аккуратный ESP на HP и шкалу ультимейта игроков, лок-он, спидхак, флай, авто блек флеш, и многое другое.'
+                },
+                loader: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/nexora3345-wq/jjsscriptpremium/refs/heads/main/script%20for%20jujitsu%20shenanigans.lua"))()'
+            }
+        ];
+
+        const DEFAULT_FALLBACK_IMAGE = 'https://placehold.co/640x360/12151C/8C95A6?text=NEXORA.CC';
+
+        /* ============================================================================
+         * 3. THEME ENGINE (EXACT COLORS & RAINBOW LOOP FROM NexoraV39Gui)
+         * ============================================================================ */
+        const THEMES = {
+            Green:   'rgb(45, 215, 110)',
+            Blue:    'rgb(55, 120, 255)',
+            Gold:    'rgb(245, 185, 45)',
+            Red:     'rgb(235, 55, 70)',
+            Rainbow: 'rgb(55, 120, 255)',
+            Grey:    'rgb(165, 170, 180)',
+        };
+
+        const ThemeConfig = {
+            theme: 'Blue',
+            rainbowSpeed: 0.08,
+        };
+
+        function hsvToRgb(h, s, v) {
+            const i = Math.floor(h * 6);
+            const f = h * 6 - i;
+            const p = v * (1 - s);
+            const q = v * (1 - f * s);
+            const tVal = v * (1 - (1 - f) * s);
+            let r, g, b;
+            switch (i % 6) {
+                case 0: r = v; g = tVal; b = p; break;
+                case 1: r = q; g = v; b = p; break;
+                case 2: r = p; g = v; b = tVal; break;
+                case 3: r = p; g = q; b = v; break;
+                case 4: r = tVal; g = p; b = v; break;
+                case 5: r = v; g = p; b = q; break;
+            }
+            return `rgb(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`;
+        }
+
+        function applyAccentColor(colorStr) {
+            document.documentElement.style.setProperty('--nx-accent', colorStr);
+        }
+
+        function setTheme(themeName) {
+            ThemeConfig.theme = THEMES[themeName] ? themeName : 'Blue';
+            document.getElementById('currentThemeLabel').textContent = ThemeConfig.theme;
+
+            document.querySelectorAll('.theme-opt-btn').forEach(btn => {
+                if (btn.dataset.theme === ThemeConfig.theme) {
+                    btn.classList.add('nx-accent-border', 'nx-accent-text');
+                } else {
+                    btn.classList.remove('nx-accent-border', 'nx-accent-text');
+                }
+            });
+
+            if (ThemeConfig.theme !== 'Rainbow') {
+                applyAccentColor(THEMES[ThemeConfig.theme]);
+            }
+        }
+
+        function rainbowLoop(nowMs) {
+            if (ThemeConfig.theme === 'Rainbow') {
+                const hue = ((nowMs / 1000) * ThemeConfig.rainbowSpeed) % 1;
+                applyAccentColor(hsvToRgb(hue, 0.78, 0.96));
+            }
+            requestAnimationFrame(rainbowLoop);
+        }
+        requestAnimationFrame(rainbowLoop);
+
+        /* ============================================================================
+         * 3.5 WORKING STATUS & DYNAMIC BAN CHANCE COLOR HELPERS (NEXORA PALETTE)
+         * ============================================================================ */
+        const COLOR_WORKING = 'rgb(45, 215, 110)';
+        const COLOR_NOT_WORKING = 'rgb(235, 55, 70)';
+
+        function clampBanChance(val) {
+            const num = Number(val);
+            if (!Number.isFinite(num)) return 0;
+            return Math.min(100, Math.max(0, Math.round(num)));
+        }
+
+        // Smoothly interpolates from Nexora Green (0%) -> Nexora Gold (50%) -> Nexora Red (100%)
+        function getBanColor(percent) {
+            const p = clampBanChance(percent) / 100;
+            let r, g, b;
+            if (p <= 0.5) {
+                const ratio = p / 0.5;
+                r = Math.round(45 + (245 - 45) * ratio);
+                g = Math.round(215 + (185 - 215) * ratio);
+                b = Math.round(110 + (45 - 110) * ratio);
+            } else {
+                const ratio = (p - 0.5) / 0.5;
+                r = Math.round(245 + (235 - 245) * ratio);
+                g = Math.round(185 + (55 - 185) * ratio);
+                b = Math.round(45 + (70 - 45) * ratio);
+            }
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        function styleWorkingBadgeEl(el, isWorking) {
+            el.textContent = isWorking ? t('working') : t('notWorking');
+            el.className = 'px-2 py-0.5 text-[10px] font-mono bg-black/80 border border-nxBorder rounded-[2px]';
+            el.style.color = isWorking ? COLOR_WORKING : COLOR_NOT_WORKING;
+        }
+
+        function styleBanBadgeEl(el, banChance) {
+            const pct = clampBanChance(banChance);
+            el.textContent = `${t('banShort')}: ${pct}%`;
+            el.className = 'px-2 py-0.5 text-[10px] font-mono bg-black/80 border border-nxBorder rounded-[2px]';
+            el.style.color = getBanColor(pct);
+        }
+
+        function updateModalStatusUI(script) {
+            const isWorking = script.working !== false;
+            const banPct = clampBanChance(script.banChance);
+            const banColor = getBanColor(banPct);
+
+            // Keyless badge
+            const keyBadge = document.getElementById('modalKeyBadge');
+            if (script.keyless) {
+                keyBadge.textContent = t('keyless');
+                keyBadge.className = 'px-2 py-0.5 text-[10px] font-mono bg-black/80 nx-accent-text border border-nxBorder rounded-[2px]';
+            } else {
+                keyBadge.textContent = t('keyRequired');
+                keyBadge.className = 'px-2 py-0.5 text-[10px] font-mono bg-black/80 text-[#9CA3AF] border border-nxBorder rounded-[2px]';
+            }
+
+            // Working & Ban badges left of Keyless
+            styleWorkingBadgeEl(document.getElementById('modalWorkingBadge'), isWorking);
+            styleBanBadgeEl(document.getElementById('modalBanBadge'), banPct);
+
+            // Status & Ban Risk bar inside modal body
+            const statusValEl = document.getElementById('modalStatusValue');
+            statusValEl.textContent = isWorking ? t('working') : t('notWorking');
+            statusValEl.style.color = isWorking ? COLOR_WORKING : COLOR_NOT_WORKING;
+
+            const banPercentEl = document.getElementById('modalBanRiskPercent');
+            banPercentEl.textContent = `${banPct}%`;
+            banPercentEl.style.color = banColor;
+
+            const banBarEl = document.getElementById('modalBanRiskBar');
+            banBarEl.style.width = `${banPct}%`;
+            banBarEl.style.backgroundColor = banColor;
+        }
+
+        /* ============================================================================
+         * 4. REALTIME SERVER STATE (FIRESTORE)
+         * ============================================================================ */
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'nexora-cc-prod';
+
+        // ДЛЯ GITHUB PAGES: вставь сюда ключи своего бесплатного проекта Firebase,
+        // чтобы на GitHub работали реальные просмотры, копирования, лайки и комментарии.
+        const MANUAL_FIREBASE_CONFIG = {
+            apiKey: "",
+            authDomain: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        // Server-synced metrics & comments maps
+        const serverStats = {};    // { [scriptId]: { views: number, copies: number, likes: number } }
+        const serverComments = {}; // { [scriptId]: Array<{ id, author, text, userId, createdAt }> }
+        const sessionLiked = new Set();
+
+        SCRIPTS_CATALOG.forEach(s => {
+            serverStats[s.id] = { views: 0, copies: 0, likes: 0 };
+            serverComments[s.id] = [];
+        });
+
+        async function initRealtimeServer() {
+            try {
+                let firebaseConfig = null;
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    firebaseConfig = JSON.parse(__firebase_config);
+                } else if (MANUAL_FIREBASE_CONFIG && MANUAL_FIREBASE_CONFIG.apiKey && MANUAL_FIREBASE_CONFIG.projectId) {
+                    firebaseConfig = MANUAL_FIREBASE_CONFIG;
+                }
+
+                if (!firebaseConfig) {
+                    return;
+                }
+
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Authenticate BEFORE any Firestore listener or write
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUser = auth.currentUser;
+                if (!currentUser) return;
+
+                // Subscribe to real-time script metrics
+                const metricsCol = collection(db, 'artifacts', appId, 'public', 'data', 'script_metrics');
+                onSnapshot(metricsCol, (snapshot) => {
+                    snapshot.forEach(docSnap => {
+                        const data = docSnap.data();
+                        serverStats[docSnap.id] = {
+                            views: Number(data.views) || 0,
+                            copies: Number(data.copies) || 0,
+                            likes: Number(data.likes) || 0,
+                        };
+                    });
+                    updateGlobalStatsUI();
+                    renderScripts();
+                    if (activeModalScriptId) {
+                        updateModalMetricsUI(activeModalScriptId);
+                    }
+                }, (err) => {
+                    console.error('Metrics snapshot error:', err);
+                });
+
+                // Subscribe to real-time comments
+                const commentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'script_comments');
+                onSnapshot(commentsCol, (snapshot) => {
+                    SCRIPTS_CATALOG.forEach(s => {
+                        serverComments[s.id] = [];
+                    });
+
+                    snapshot.forEach(docSnap => {
+                        const data = docSnap.data();
+                        if (!data || !data.scriptId) return;
+                        if (!serverComments[data.scriptId]) {
+                            serverComments[data.scriptId] = [];
+                        }
+                        serverComments[data.scriptId].push({
+                            id: docSnap.id,
+                            scriptId: data.scriptId,
+                            author: data.author || 'Anonymous',
+                            text: data.text || '',
+                            userId: data.userId || '',
+                            createdAt: Number(data.createdAt) || 0,
+                        });
+                    });
+
+                    Object.keys(serverComments).forEach(sid => {
+                        serverComments[sid].sort((a, b) => b.createdAt - a.createdAt);
+                    });
+
+                    updateGlobalStatsUI();
+                    renderScripts();
+                    if (activeModalScriptId) {
+                        renderModalComments(activeModalScriptId);
+                    }
+                }, (err) => {
+                    console.error('Comments snapshot error:', err);
+                });
+
+            } catch (err) {
+                console.error('Server init error:', err);
+            }
+        }
+
+        async function incrementServerMetric(scriptId, fieldName, delta = 1) {
+            if (!serverStats[scriptId]) {
+                serverStats[scriptId] = { views: 0, copies: 0, likes: 0 };
+            }
+            serverStats[scriptId][fieldName] = Math.max(0, (serverStats[scriptId][fieldName] || 0) + delta);
+            updateGlobalStatsUI();
+            renderScripts();
+            if (activeModalScriptId === scriptId) {
+                updateModalMetricsUI(scriptId);
+            }
+
+            if (!currentUser || !db) return;
+            try {
+                const metricRef = doc(db, 'artifacts', appId, 'public', 'data', 'script_metrics', scriptId);
+                await setDoc(metricRef, {
+                    [fieldName]: increment(delta)
+                }, { merge: true });
+            } catch (err) {
+                console.error(`Failed to update ${fieldName}:`, err);
+            }
+        }
+
+        /* ============================================================================
+         * 5. AUTO IMAGE RESOLVER BY SCRIPT TITLE (./images/<Script Title>.png/.jpg/.webp)
+         * ============================================================================ */
+        const resolvedImageCache = new Map();
+
+        function getCandidateImageUrls(script) {
+            const urls = [];
+            if (script.image) {
+                urls.push(script.image);
+            }
+            const rawTitle = (script.title || '').trim();
+            if (rawTitle) {
+                const extensions = ['png', 'jpg', 'jpeg', 'webp'];
+                const variants = [rawTitle];
+                // Also support regular ASCII hyphen '-' if user replaced em-dash '—' in filename
+                const asciiDashTitle = rawTitle.replace(/[—–]/g, '-');
+                if (asciiDashTitle !== rawTitle) {
+                    variants.push(asciiDashTitle);
+                }
+                for (const variant of variants) {
+                    const encoded = encodeURIComponent(variant);
+                    for (const ext of extensions) {
+                        urls.push(`./images/${encoded}.${ext}`);
+                    }
+                }
+            }
+            return urls;
+        }
+
+        function applySmartScriptImage(imgEl, script) {
+            const fallbackUrl = script.fallbackImage || DEFAULT_FALLBACK_IMAGE;
+
+            if (resolvedImageCache.has(script.id)) {
+                imgEl.src = resolvedImageCache.get(script.id);
+                return;
+            }
+
+            // Show fallback immediately so there is never a broken-image icon or flicker
+            imgEl.src = fallbackUrl;
+
+            const candidates = getCandidateImageUrls(script);
+            let idx = 0;
+
+            function tryNext() {
+                if (idx >= candidates.length) {
+                    resolvedImageCache.set(script.id, fallbackUrl);
+                    return;
+                }
+                const candidateUrl = candidates[idx++];
+                const probe = new Image();
+                probe.onload = () => {
+                    resolvedImageCache.set(script.id, candidateUrl);
+                    imgEl.src = candidateUrl;
+                };
+                probe.onerror = () => {
+                    tryNext();
+                };
+                probe.src = candidateUrl;
+            }
+
+            tryNext();
+        }
+
+        /* ============================================================================
+         * 6. FILTER STATE & UI RENDERING
+         * ============================================================================ */
+        const state = {
+            category: 'all',
+            search: '',
+            keylessOnly: false,
+            workingOnly: false,
+            sort: 'popular',
+        };
+
+        let activeModalScriptId = null;
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatNumber(num) {
+            return (Number(num) || 0).toLocaleString(t('locale'));
+        }
+
+        function formatRelativeTime(ts) {
+            if (!ts) return t('justNow');
+            const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+            if (diffSec < 60) return t('justNow');
+            const diffMin = Math.floor(diffSec / 60);
+            if (diffMin < 60) return `${diffMin} ${t('minAgo')}`;
+            const diffHr = Math.floor(diffMin / 60);
+            if (diffHr < 24) return `${diffHr} ${t('hrAgo')}`;
+            return new Date(ts).toLocaleDateString(t('locale'), { day: '2-digit', month: '2-digit', year: '2-digit' });
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2400);
+        }
+
+        function copyTextSafe(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                return true;
+            } catch (e) {
+                return false;
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        function applyLanguageUI() {
+            document.documentElement.lang = currentLang;
+
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                if (btn.dataset.lang === currentLang) {
+                    btn.classList.add('nx-accent-bg', 'text-[#0B0D11]', 'font-bold');
+                    btn.classList.remove('text-[#8C95A6]', 'hover:text-white');
+                } else {
+                    btn.classList.remove('nx-accent-bg', 'text-[#0B0D11]', 'font-bold');
+                    btn.classList.add('text-[#8C95A6]', 'hover:text-white');
+                }
+            });
+
+            document.getElementById('searchInput').placeholder = t('searchPlaceholder');
+            document.getElementById('themePopoverTitle').textContent = t('themeTitle');
+            document.getElementById('themeMenuBtn').title = t('themeBtnTooltip');
+            document.getElementById('sidebarModesLabel').textContent = t('modesHeader');
+            document.getElementById('siteInfoHeader').textContent = t('siteInfoHeader');
+            document.getElementById('socialsHeader').textContent = t('socialsHeader');
+            document.getElementById('statLabelScripts').textContent = t('scripts');
+            document.getElementById('statLabelViews').textContent = t('views');
+            document.getElementById('statLabelCopies').textContent = t('copies');
+            document.getElementById('statLabelComments').textContent = t('comments');
+            document.getElementById('keylessLabel').textContent = t('keyless');
+            document.getElementById('workingOnlyLabel').textContent = t('workingOnly');
+
+            const sortSelect = document.getElementById('sortSelect');
+            sortSelect.options[0].text = t('sortPopular');
+            sortSelect.options[1].text = t('sortViews');
+            sortSelect.options[2].text = t('sortLikes');
+            sortSelect.options[3].text = t('sortNewest');
+            sortSelect.options[4].text = t('sortSafest');
+
+            document.getElementById('emptyTitle').textContent = t('emptyTitle');
+            document.getElementById('emptySubtitle').textContent = t('emptySubtitle');
+            document.getElementById('resetFiltersBtn').textContent = t('resetFilters');
+            document.getElementById('footerTagline').textContent = t('footerTagline');
+
+            document.getElementById('modalStatusLabel').textContent = t('statusLabel');
+            document.getElementById('modalBanRiskLabel').textContent = t('banRiskLabel');
+            document.getElementById('modalStatViewsLabel').textContent = t('views');
+            document.getElementById('modalStatCopiesLabel').textContent = t('copies');
+            document.getElementById('modalStatLikesLabel').textContent = t('likes');
+            document.getElementById('modalPrimaryCopyBtn').textContent = t('modalCopyBtn');
+            document.getElementById('modalProtectedNote').textContent = t('modalProtectedNote');
+            document.getElementById('modalCommentsTitle').textContent = t('comments');
+            document.getElementById('commentAuthorInput').placeholder = t('commentAuthorPh');
+            document.getElementById('commentTextInput').placeholder = t('commentTextPh');
+            document.getElementById('commentPublishHint').textContent = t('commentHint');
+            document.getElementById('commentSubmitBtn').textContent = t('commentSubmit');
+
+            renderModeButtons();
+            renderScripts();
+            if (activeModalScriptId) {
+                const s = SCRIPTS_CATALOG.find(x => x.id === activeModalScriptId);
+                if (s) {
+                    document.getElementById('modalDescription').textContent = getLocalizedText(s.description);
+                    updateModalStatusUI(s);
+                    renderModalComments(activeModalScriptId);
+                }
+            }
+        }
+
+        function updateGlobalStatsUI() {
+            let totalViews = 0;
+            let totalCopies = 0;
+            let totalComments = 0;
+
+            SCRIPTS_CATALOG.forEach(s => {
+                const st = serverStats[s.id] || { views: 0, copies: 0, likes: 0 };
+                totalViews += st.views;
+                totalCopies += st.copies;
+                totalComments += (serverComments[s.id] || []).length;
+            });
+
+            document.getElementById('sidebarTotalCount').textContent = SCRIPTS_CATALOG.length;
+            document.getElementById('statTotalScripts').textContent = SCRIPTS_CATALOG.length;
+            document.getElementById('statTotalViews').textContent = formatNumber(totalViews);
+            document.getElementById('statTotalCopies').textContent = formatNumber(totalCopies);
+            document.getElementById('statTotalComments').textContent = formatNumber(totalComments);
+        }
+
+        function renderModeButtons() {
+            const container = document.getElementById('categoryFilters');
+            container.innerHTML = GAME_MODES.map(mode => {
+                const isActive = state.category === mode.id;
+                const count = mode.id === 'all'
+                    ? SCRIPTS_CATALOG.length
+                    : SCRIPTS_CATALOG.filter(s => s.category === mode.id).length;
+                const labelText = getLocalizedText(mode.label);
+
+                return `
+                    <button type="button" data-category="${escapeHtml(mode.id)}"
+                        class="nx-mode-btn ${isActive ? 'active' : ''} shrink-0 lg:w-full px-3 py-2 text-xs font-medium flex items-center justify-between gap-2 text-left">
+                        <span class="truncate">${escapeHtml(labelText)}</span>
+                        <span class="text-[10px] font-mono ${isActive ? 'nx-accent-text' : 'text-[#6B7485]'}">${count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            container.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.category = btn.dataset.category;
+                    renderModeButtons();
+                    renderScripts();
+                });
+            });
+        }
+
+        function getFilteredScripts() {
+            const query = state.search.trim().toLowerCase();
+
+            return SCRIPTS_CATALOG
+                .filter(item => {
+                    const matchesCategory = state.category === 'all' || item.category === state.category;
+                    const matchesKeyless = !state.keylessOnly || item.keyless;
+                    const matchesWorking = !state.workingOnly || item.working !== false;
+                    const descText = getLocalizedText(item.description).toLowerCase();
+                    const matchesQuery = !query ||
+                        item.title.toLowerCase().includes(query) ||
+                        item.game.toLowerCase().includes(query) ||
+                        descText.includes(query);
+                    return matchesCategory && matchesKeyless && matchesWorking && matchesQuery;
+                })
+                .sort((a, b) => {
+                    const stA = serverStats[a.id] || { views: 0, copies: 0, likes: 0 };
+                    const stB = serverStats[b.id] || { views: 0, copies: 0, likes: 0 };
+                    if (state.sort === 'popular') return stB.copies - stA.copies;
+                    if (state.sort === 'views')   return stB.views - stA.views;
+                    if (state.sort === 'likes')   return stB.likes - stA.likes;
+                    if (state.sort === 'newest')  return b.timestamp - a.timestamp;
+                    if (state.sort === 'safest')  return clampBanChance(a.banChance) - clampBanChance(b.banChance);
+                    return 0;
+                });
+        }
+
+        const cardElements = new Map();
+
+        function getOrCreateScriptCard(script) {
+            if (cardElements.has(script.id)) {
+                return cardElements.get(script.id);
+            }
+
+            const article = document.createElement('article');
+            article.className = 'nx-card flex flex-col justify-between';
+            article.innerHTML = `
+                <div>
+                    <!-- Front Cover Photo (Found automatically in ./images/ by script title) -->
+                    <div data-open-id="${escapeHtml(script.id)}" class="aspect-[16/9] w-full bg-nxWindow border-b border-nxBorder relative overflow-hidden cursor-pointer group">
+                        <img
+                            src=""
+                            alt="${escapeHtml(script.title)}"
+                            class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                        >
+                        <!-- Top Overlay Row: Game on Left, [Ban %] [Working] [Keyless] on Right -->
+                        <div class="absolute top-2 inset-x-2 flex flex-wrap items-start justify-between gap-1.5">
+                            <span class="px-2 py-0.5 text-[10px] font-mono bg-black/80 text-[#DCE2EE] border border-nxBorder rounded-[2px] max-w-full truncate">
+                                ${escapeHtml(script.game)}
+                            </span>
+
+                            <div class="flex flex-wrap items-center justify-end gap-1 ml-auto">
+                                <span data-role="ban-badge" class="px-2 py-0.5 text-[10px] font-mono bg-black/80 border border-nxBorder rounded-[2px]"></span>
+                                <span data-role="working-badge" class="px-2 py-0.5 text-[10px] font-mono bg-black/80 border border-nxBorder rounded-[2px]"></span>
+                                <span data-role="key-badge" class="px-2 py-0.5 text-[10px] font-mono bg-black/80 border border-nxBorder rounded-[2px]"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Title & Author -->
+                    <div class="p-3.5 space-y-2">
+                        <div>
+                            <h3 data-open-id="${escapeHtml(script.id)}" class="text-sm font-bold text-[#F5F5FA] hover:underline cursor-pointer line-clamp-1">
+                                ${escapeHtml(script.title)}
+                            </h3>
+                            <div class="flex items-center justify-between text-[11px] font-mono text-[#7C8596] mt-0.5">
+                                <span class="nx-accent-text">${escapeHtml(script.author)}</span>
+                                <span data-role="updated-at"></span>
+                            </div>
+                        </div>
+
+                        <p data-role="description" class="text-xs text-[#9BA4B5] line-clamp-2 leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- Server Metrics & Actions -->
+                <div class="px-3.5 py-2.5 bg-nxSidebar border-t border-nxBorder flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 text-[11px] font-mono text-[#8C95A6]">
+                        <span data-role="views"></span>
+                        <span data-role="copies" class="nx-accent-text"></span>
+                        <span data-role="comments"></span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" data-copy-id="${escapeHtml(script.id)}" class="nx-btn-accent px-2.5 py-1 text-xs"></button>
+                        <button type="button" data-open-id="${escapeHtml(script.id)}" class="nx-btn px-2.5 py-1 text-xs"></button>
+                    </div>
+                </div>
+            `;
+
+            const imgEl = article.querySelector('img');
+            applySmartScriptImage(imgEl, script);
+
+            cardElements.set(script.id, article);
+            return article;
+        }
+
+        function updateScriptCardContent(article, script) {
+            const st = serverStats[script.id] || { views: 0, copies: 0, likes: 0 };
+            const commentsCount = (serverComments[script.id] || []).length;
+
+            // 1. Keyless Badge
+            const keyBadge = article.querySelector('[data-role="key-badge"]');
+            if (script.keyless) {
+                keyBadge.textContent = t('keyless');
+                keyBadge.className = 'px-2 py-0.5 text-[10px] font-mono bg-black/80 nx-accent-text border border-nxBorder rounded-[2px]';
+            } else {
+                keyBadge.textContent = t('keyRequired');
+                keyBadge.className = 'px-2 py-0.5 text-[10px] font-mono bg-black/80 text-[#9CA3AF] border border-nxBorder rounded-[2px]';
+            }
+
+            // 2. Working Badge (Working / Not Working)
+            const workingBadge = article.querySelector('[data-role="working-badge"]');
+            styleWorkingBadgeEl(workingBadge, script.working !== false);
+
+            // 3. Ban Chance Badge (0% green -> 100% red)
+            const banBadge = article.querySelector('[data-role="ban-badge"]');
+            styleBanBadgeEl(banBadge, script.banChance);
+
+            article.querySelector('[data-role="updated-at"]').textContent = getLocalizedText(script.updatedAt);
+            article.querySelector('[data-role="description"]').textContent = getLocalizedText(script.description);
+
+            const viewsEl = article.querySelector('[data-role="views"]');
+            viewsEl.title = t('viewsTitle');
+            viewsEl.textContent = `👁 ${formatNumber(st.views)}`;
+
+            const copiesEl = article.querySelector('[data-role="copies"]');
+            copiesEl.title = t('copies');
+            copiesEl.textContent = `⎘ ${formatNumber(st.copies)}`;
+
+            const commentsEl = article.querySelector('[data-role="comments"]');
+            commentsEl.title = t('commentsTitle');
+            commentsEl.textContent = `💬 ${formatNumber(commentsCount)}`;
+
+            article.querySelector('[data-copy-id]').textContent = t('copyBtn');
+            article.querySelector('button[data-open-id]').textContent = t('detailsBtn');
+        }
+
+        function renderScripts() {
+            const grid = document.getElementById('scriptsGrid');
+            const emptyState = document.getElementById('emptyState');
+            const resultsCounter = document.getElementById('resultsCounter');
+            const activeModeTitle = document.getElementById('activeModeTitle');
+
+            const activeMode = GAME_MODES.find(m => m.id === state.category);
+            activeModeTitle.textContent = activeMode ? getLocalizedText(activeMode.label) : state.category;
+
+            const filtered = getFilteredScripts();
+            resultsCounter.textContent = `${t('showing')}: ${filtered.length}`;
+
+            if (filtered.length === 0) {
+                grid.replaceChildren();
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            const nodes = filtered.map(script => {
+                const card = getOrCreateScriptCard(script);
+                updateScriptCardContent(card, script);
+                return card;
+            });
+            grid.replaceChildren(...nodes);
+        }
+
+        /* ============================================================================
+         * 7. MODAL DETAILS, SERVER VIEWS/LIKES & REALTIME COMMENTS
+         * ============================================================================ */
+        function updateModalMetricsUI(scriptId) {
+            const st = serverStats[scriptId] || { views: 0, copies: 0, likes: 0 };
+            document.getElementById('modalStatViews').textContent = formatNumber(st.views);
+            document.getElementById('modalStatCopies').textContent = formatNumber(st.copies);
+            document.getElementById('modalStatLikes').textContent = formatNumber(st.likes);
+            document.getElementById('modalLikeCount').textContent = formatNumber(st.likes);
+
+            const likeBtn = document.getElementById('modalLikeBtn');
+            if (sessionLiked.has(scriptId)) {
+                likeBtn.classList.add('nx-accent-border');
+            } else {
+                likeBtn.classList.remove('nx-accent-border');
+            }
+        }
+
+        function renderModalComments(scriptId) {
+            const listEl = document.getElementById('commentsList');
+            const countEl = document.getElementById('modalCommentsCount');
+            const comments = serverComments[scriptId] || [];
+
+            countEl.textContent = comments.length;
+
+            if (comments.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-nxSidebar border border-nxBorder rounded-[3px] px-3 py-4 text-center text-xs text-[#6B7485] font-mono">
+                        ${escapeHtml(t('noComments'))}
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = comments.map(c => {
+                const isMine = currentUser && c.userId === currentUser.uid;
+                return `
+                    <div class="bg-nxSidebar border border-nxBorder rounded-[3px] px-3 py-2.5 space-y-1">
+                        <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
+                            <span class="nx-accent-text font-semibold truncate">${escapeHtml(c.author)}</span>
+                            <div class="flex items-center gap-2 shrink-0 text-[#6B7485]">
+                                <span>${escapeHtml(formatRelativeTime(c.createdAt))}</span>
+                                ${isMine ? `<button type="button" data-delete-comment="${escapeHtml(c.id)}" class="text-[#EB3746] hover:underline">${escapeHtml(t('deleteBtn'))}</button>` : ''}
+                            </div>
+                        </div>
+                        <p class="text-xs text-[#DCE2EE] break-words leading-relaxed">${escapeHtml(c.text)}</p>
+                    </div>
+                `;
+            }).join('');
+
+            listEl.querySelectorAll('[data-delete-comment]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const commentId = btn.dataset.deleteComment;
+                    if (!currentUser || !db || !commentId) return;
+                    try {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'script_comments', commentId));
+                        showToast(t('toastCommentDeleted'));
+                    } catch (err) {
+                        console.error('Delete comment error:', err);
+                        showToast(t('toastDeleteErr'));
+                    }
+                });
+            });
+        }
+
+        function openScriptModal(scriptId) {
+            const script = SCRIPTS_CATALOG.find(s => s.id === scriptId);
+            if (!script) return;
+
+            activeModalScriptId = script.id;
+
+            document.getElementById('modalTitle').textContent = script.title;
+            document.getElementById('modalMeta').textContent = `${script.game}  •  ${script.author}  •  ${getLocalizedText(script.updatedAt)}`;
+
+            const coverImg = document.getElementById('modalCoverImg');
+            applySmartScriptImage(coverImg, script);
+
+            updateModalStatusUI(script);
+            document.getElementById('modalDescription').textContent = getLocalizedText(script.description);
+
+            updateModalMetricsUI(script.id);
+            renderModalComments(script.id);
+
+            const modal = document.getElementById('scriptModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            // Increment real-time server views
+            incrementServerMetric(script.id, 'views', 1);
+        }
+
+        function closeScriptModal() {
+            activeModalScriptId = null;
+            const modal = document.getElementById('scriptModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /* ============================================================================
+         * 8. EVENT LISTENERS
+         * ============================================================================ */
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const chosen = btn.dataset.lang;
+                if (chosen && chosen !== currentLang) {
+                    currentLang = chosen;
+                    applyLanguageUI();
+                }
+            });
+        });
+
+        const themeMenuBtn = document.getElementById('themeMenuBtn');
+        const themePopover = document.getElementById('themePopover');
+
+        themeMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            themePopover.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!themePopover.contains(e.target) && !themeMenuBtn.contains(e.target)) {
+                themePopover.classList.add('hidden');
+            }
+        });
+
+        document.querySelectorAll('.theme-opt-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                setTheme(btn.dataset.theme);
+                showToast(`${t('toastTheme')}: ${btn.dataset.theme}`);
+            });
+        });
+
+        const rainbowSpeedSlider = document.getElementById('rainbowSpeedSlider');
+        const rainbowSpeedValue = document.getElementById('rainbowSpeedValue');
+        rainbowSpeedSlider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value, 10);
+            ThemeConfig.rainbowSpeed = val * 0.01;
+            rainbowSpeedValue.textContent = String(val);
+        });
+
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+        searchInput.addEventListener('input', (e) => {
+            state.search = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', !state.search);
+            renderScripts();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            state.search = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            renderScripts();
+        });
+
+        document.getElementById('keylessOnlyCheckbox').addEventListener('change', (e) => {
+            state.keylessOnly = e.target.checked;
+            renderScripts();
+        });
+
+        document.getElementById('workingOnlyCheckbox').addEventListener('change', (e) => {
+            state.workingOnly = e.target.checked;
+            renderScripts();
+        });
+
+        document.getElementById('sortSelect').addEventListener('change', (e) => {
+            state.sort = e.target.value;
+            renderScripts();
+        });
+
+        document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+            state.category = 'all';
+            state.search = '';
+            state.keylessOnly = false;
+            state.workingOnly = false;
+            state.sort = 'popular';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            document.getElementById('keylessOnlyCheckbox').checked = false;
+            document.getElementById('workingOnlyCheckbox').checked = false;
+            document.getElementById('sortSelect').value = 'popular';
+            renderModeButtons();
+            renderScripts();
+        });
+
+        document.getElementById('scriptsGrid').addEventListener('click', (e) => {
+            const copyBtn = e.target.closest('[data-copy-id]');
+            if (copyBtn) {
+                const id = copyBtn.dataset.copyId;
+                const script = SCRIPTS_CATALOG.find(s => s.id === id);
+                if (script && copyTextSafe(script.loader)) {
+                    incrementServerMetric(script.id, 'copies', 1);
+                    showToast(t('toastLoaderCopied')(script.title));
+                }
+                return;
+            }
+
+            const openTrigger = e.target.closest('[data-open-id]');
+            if (openTrigger) {
+                openScriptModal(openTrigger.dataset.openId);
+            }
+        });
+
+        document.getElementById('closeModalBtn').addEventListener('click', closeScriptModal);
+        document.getElementById('scriptModal').addEventListener('click', (e) => {
+            if (e.target.id === 'scriptModal') closeScriptModal();
+        });
+
+        document.getElementById('modalPrimaryCopyBtn').addEventListener('click', () => {
+            if (!activeModalScriptId) return;
+            const script = SCRIPTS_CATALOG.find(s => s.id === activeModalScriptId);
+            if (!script) return;
+
+            if (copyTextSafe(script.loader)) {
+                incrementServerMetric(script.id, 'copies', 1);
+                showToast(t('toastCopied'));
+            } else {
+                showToast(t('toastCopyError'));
+            }
+        });
+
+        document.getElementById('modalLikeBtn').addEventListener('click', () => {
+            if (!activeModalScriptId) return;
+            if (sessionLiked.has(activeModalScriptId)) {
+                sessionLiked.delete(activeModalScriptId);
+                incrementServerMetric(activeModalScriptId, 'likes', -1);
+            } else {
+                sessionLiked.add(activeModalScriptId);
+                incrementServerMetric(activeModalScriptId, 'likes', 1);
+            }
+        });
+
+        document.getElementById('commentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!activeModalScriptId) return;
+
+            const authorInput = document.getElementById('commentAuthorInput');
+            const textInput = document.getElementById('commentTextInput');
+            const textVal = textInput.value.trim();
+            if (!textVal) return;
+
+            if (!currentUser || !db) {
+                showToast(t('toastNoServer'));
+                return;
+            }
+
+            const submitBtn = document.getElementById('commentSubmitBtn');
+            submitBtn.disabled = true;
+
+            try {
+                const authorName = authorInput.value.trim() || `User_${currentUser.uid.slice(0, 5)}`;
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'script_comments'), {
+                    scriptId: activeModalScriptId,
+                    author: authorName,
+                    text: textVal,
+                    userId: currentUser.uid,
+                    createdAt: Date.now(),
+                });
+                textInput.value = '';
+                showToast(t('toastCommentPosted'));
+            } catch (err) {
+                console.error('Post comment error:', err);
+                showToast(t('toastCommentErr'));
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && activeModalScriptId) {
+                closeScriptModal();
+            }
+        });
+
+        /* ============================================================================
+         * 9. BOOTSTRAP
+         * ============================================================================ */
+        setTheme('Blue');
+        updateGlobalStatsUI();
+        applyLanguageUI();
+        initRealtimeServer();
+    </script>
+</body>
+</html>
