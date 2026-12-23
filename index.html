@@ -1003,20 +1003,14 @@
 
         /* ============================================================================
          * 5. REALTIME CLOUD DATABASE (FIRESTORE) + LOCAL PERSISTENCE FALLBACK
-         * ============================================================================
-         * ВАЖНО ДЛЯ СИНХРОНИЗАЦИИ МЕЖДУ ВСЕМИ ПОЛЬЗОВАТЕЛЯМИ (GitHub Pages / Хостинг):
-         * Вставь сюда ключи из Firebase Console -> Project Settings -> Your apps (Web).
-         * Пока ключи пустые, данные сохраняются в localStorage (не сбрасываются при F5,
-         * но видны только на твоём устройстве). После вставки ключей всё синхронизируется
-         * в реальном времени для ВСЕХ пользователей сайта!
          * ============================================================================ */
         const MANUAL_FIREBASE_CONFIG = {
-            apiKey: "",
-            authDomain: "",
-            projectId: "",
-            storageBucket: "",
-            messagingSenderId: "",
-            appId: ""
+            apiKey: "AIzaSyAYBBbJcdqdCBXi2Da3Co4WpVNcUSUDd4w",
+            authDomain: "nexoracc-8f97a.firebaseapp.com",
+            projectId: "nexoracc-8f97a",
+            storageBucket: "nexoracc-8f97a.firebasestorage.app",
+            messagingSenderId: "581072365900",
+            appId: "1:581072365900:web:c686cc8b7c38e73c69c7e9"
         };
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'nexora-cc-prod';
@@ -1183,34 +1177,26 @@
                 if (!firebaseConfig) {
                     cloudSyncState = 'local';
                     updateSyncStatusUI();
-                    console.info(
-                        '[NEXORA] Работа в локальном режиме (localStorage). ' +
-                        'Чтобы визиты, копирования и комментарии видели ВСЕ пользователи, ' +
-                        'заполните MANUAL_FIREBASE_CONFIG ключами вашего проекта Firebase.'
-                    );
                     await registerSiteVisit();
                     return;
                 }
 
                 const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
                 db = getFirestore(app);
 
-                // Attempt authentication gracefully:
-                // Even if Anonymous Auth is disabled in a user's fresh Firebase project,
-                // Firestore will still work with public rules instead of crashing!
-                try {
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
+                // Authenticate only when running inside scoped preview environment
+                if (useScopedPaths) {
+                    auth = getAuth(app);
+                    try {
+                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                            await signInWithCustomToken(auth, __initial_auth_token);
+                        } else {
+                            await signInAnonymously(auth);
+                        }
+                        currentUser = auth.currentUser;
+                    } catch (authErr) {
+                        console.warn('[NEXORA] Auth skipped:', authErr?.code || authErr);
                     }
-                    currentUser = auth.currentUser;
-                } catch (authErr) {
-                    console.warn(
-                        '[NEXORA] Anonymous Auth is disabled or unavailable; continuing with direct Firestore access.',
-                        authErr?.code || authErr
-                    );
                 }
 
                 isCloudConnected = true;
@@ -1222,9 +1208,11 @@
                     if (docSnap.exists()) {
                         const data = docSnap.data();
                         siteVisits = Math.max(0, Number(data.visits) || 0);
-                        saveLocalDataCache();
-                        updateGlobalStatsUI();
+                    } else {
+                        siteVisits = 0;
                     }
+                    saveLocalDataCache();
+                    updateGlobalStatsUI();
                 }, (err) => {
                     console.error('[NEXORA] Site stats snapshot error:', err);
                     cloudSyncState = 'error';
@@ -1233,6 +1221,9 @@
 
                 // 2. Subscribe to real-time script metrics (views, copies, likes)
                 onSnapshot(getMetricsColRef(), (snapshot) => {
+                    SCRIPTS_CATALOG.forEach(s => {
+                        serverStats[s.id] = { views: 0, copies: 0, likes: 0 };
+                    });
                     snapshot.forEach(docSnap => {
                         const data = docSnap.data();
                         serverStats[docSnap.id] = {
